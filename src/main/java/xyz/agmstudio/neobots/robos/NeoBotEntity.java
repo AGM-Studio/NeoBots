@@ -1,5 +1,7 @@
 package xyz.agmstudio.neobots.robos;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.containers.BatteryContainer;
 import xyz.agmstudio.neobots.containers.InventoryContainer;
 import xyz.agmstudio.neobots.containers.ModuleContainer;
@@ -36,8 +39,10 @@ import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
 import xyz.agmstudio.neobots.upgrades.InventoryUpgradeItem;
 import xyz.agmstudio.neobots.upgrades.MemoryUpgradeItem;
+import xyz.agmstudio.neobots.utils.NeoBotFakePlayer;
 import xyz.agmstudio.neobots.utils.NeoEntityDataAccessor;
 
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider {
@@ -310,6 +315,20 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         TASK_STATUS.set(this, status);
     }
 
+    // Memory
+    private @Nullable BlockPos memoryPos = null;
+    private Direction memorySide = Direction.UP;
+    private @Nullable UUID memoryEntity = null;
+
+    public @Nullable BlockPos getMemoryPos() { return memoryPos; }
+    public Direction getMemorySide() { return memorySide; }
+    public void setMemoryPos(@Nullable BlockPos pos, Direction side) {
+        this.memoryPos = pos;
+        this.memorySide = side != null ? side : Direction.UP;
+    }
+    public @Nullable UUID getMemoryEntity() { return memoryEntity; }
+    public void setMemoryEntity(@Nullable UUID uuid) { this.memoryEntity = uuid; }
+
     // Data management
     @Override public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -325,6 +344,12 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
 
         if (this instanceof NeoIMainHanded handed)
             tag.putInt("MainHand", handed.getMainHand());
+
+        if (memoryPos != null) {
+            tag.putLong("MemoryPos", memoryPos.asLong());
+            tag.putString("MemorySide", memorySide.getName());
+        }
+        if (memoryEntity != null) tag.putUUID("MemoryEntity", memoryEntity);
 
         if (task == null) return;
         CompoundTag taskTag = task.save();
@@ -356,6 +381,13 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         if (this instanceof NeoIMainHanded handed)
             handed.setMainHand(tag.getInt("MainHand"));
 
+        if (tag.contains("MemoryPos")) {
+            memoryPos = BlockPos.of(tag.getLong("MemoryPos"));
+            Direction side = Direction.byName(tag.getString("MemorySide"));
+            memorySide = side != null ? side : Direction.UP;
+        }
+        if (tag.hasUUID("MemoryEntity")) memoryEntity = tag.getUUID("MemoryEntity");
+
         taskData = tag.getCompound("Task");
 
         recalculateInventoryCapacity();
@@ -380,5 +412,13 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
             if (main < 0 || main >= inventoryCapacity)
                 handed.setMainHand(main); // Handled by method clamping
         }
+    }
+
+    // Fake Player
+    private NeoBotFakePlayer fakePlayer = null;
+    public NeoBotFakePlayer getFakePlayer(ServerLevel level) {
+        if (fakePlayer == null || fakePlayer.level() != level) fakePlayer = new NeoBotFakePlayer(level);
+        fakePlayer.syncFrom(this);
+        return fakePlayer;
     }
 }
