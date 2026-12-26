@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
+import xyz.agmstudio.neobots.robos.NeoIMemory;
 
 import java.util.Objects;
 
@@ -36,10 +37,11 @@ public abstract class ModuleBlockPosData extends ModuleData {
     }
 
     public @Nullable BlockPos resolveTarget(NeoBotEntity bot) {
-        return dynamic ? bot.getMemoryPos() : target;
+        if (dynamic) return bot instanceof NeoIMemory memory ? memory.getMemoryPos() : null;
+        return target;
     }
     public Direction resolveSide(NeoBotEntity bot) {
-        if (dynamic) return bot.getMemorySide();
+        if (dynamic && bot instanceof NeoIMemory memory) return memory.getMemorySide();
         return side != null ? side : Direction.UP;
     }
 

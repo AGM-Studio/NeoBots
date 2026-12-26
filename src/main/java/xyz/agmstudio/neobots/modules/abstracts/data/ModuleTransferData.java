@@ -3,6 +3,7 @@ package xyz.agmstudio.neobots.modules.abstracts.data;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -58,10 +59,11 @@ public abstract class ModuleTransferData extends ModuleBlockPosData {
     }
 
     public @Nullable IItemHandler getHandler(NeoBotEntity bot, double reach) {
+        BlockPos target = resolveTarget(bot);
         if (target == null || !isSameDimension(bot.level().dimension())) return null;
         if (target.distSqr(bot.blockPosition()) > reach) return null;
         if (bot.level().getBlockEntity(target) instanceof ItemVaultBlockEntity) return null;
-        return bot.level().getCapability(Capabilities.ItemHandler.BLOCK, target, side);
+        return bot.level().getCapability(Capabilities.ItemHandler.BLOCK, target, resolveSide(bot));
     }
 
     @Override public int getCooldown() {
@@ -70,7 +72,8 @@ public abstract class ModuleTransferData extends ModuleBlockPosData {
     @Override public void addTooltip(List<Component> tooltip, Item.@NotNull TooltipContext ctx, @NotNull TooltipFlag flags) {
         String trans = "module.create_neobots." + getTranslateKey() + ".tooltip.";
         tooltip.add(Component.translatable(trans + "count", count).withStyle(ChatFormatting.AQUA));
-        if (target != null) tooltip.add(Component.translatable(trans + "target", target.toShortString()).withStyle(ChatFormatting.AQUA));
+        if (dynamic) tooltip.add(Component.translatable("module.create_neobots.abstract.dynamic_target").withStyle(ChatFormatting.LIGHT_PURPLE));
+        else if (target != null) tooltip.add(Component.translatable(trans + "target", target.toShortString()).withStyle(ChatFormatting.AQUA));
         else tooltip.add(Component.translatable(trans + "no_target").withStyle(ChatFormatting.RED));
         if (skip) tooltip.add(Component.translatable(trans + "skip").withStyle(ChatFormatting.GRAY));
         if (!filter.isEmpty()) {

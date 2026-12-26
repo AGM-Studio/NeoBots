@@ -315,20 +315,6 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         TASK_STATUS.set(this, status);
     }
 
-    // Memory
-    private @Nullable BlockPos memoryPos = null;
-    private Direction memorySide = Direction.UP;
-    private @Nullable UUID memoryEntity = null;
-
-    public @Nullable BlockPos getMemoryPos() { return memoryPos; }
-    public Direction getMemorySide() { return memorySide; }
-    public void setMemoryPos(@Nullable BlockPos pos, Direction side) {
-        this.memoryPos = pos;
-        this.memorySide = side != null ? side : Direction.UP;
-    }
-    public @Nullable UUID getMemoryEntity() { return memoryEntity; }
-    public void setMemoryEntity(@Nullable UUID uuid) { this.memoryEntity = uuid; }
-
     // Data management
     @Override public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -345,11 +331,15 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         if (this instanceof NeoIMainHanded handed)
             tag.putInt("MainHand", handed.getMainHand());
 
-        if (memoryPos != null) {
-            tag.putLong("MemoryPos", memoryPos.asLong());
-            tag.putString("MemorySide", memorySide.getName());
+        if (this instanceof NeoIMemory memory) {
+            @Nullable BlockPos memoryPos = memory.getMemoryPos();
+            if (memoryPos != null) {
+                tag.putLong("MemoryPos", memoryPos.asLong());
+                tag.putString("MemorySide", memory.getMemorySide().getName());
+            }
+            @Nullable UUID memoryEntity = memory.getMemoryEntity();
+            if (memoryEntity != null) tag.putUUID("MemoryEntity", memoryEntity);
         }
-        if (memoryEntity != null) tag.putUUID("MemoryEntity", memoryEntity);
 
         if (task == null) return;
         CompoundTag taskTag = task.save();
@@ -381,12 +371,13 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         if (this instanceof NeoIMainHanded handed)
             handed.setMainHand(tag.getInt("MainHand"));
 
-        if (tag.contains("MemoryPos")) {
-            memoryPos = BlockPos.of(tag.getLong("MemoryPos"));
-            Direction side = Direction.byName(tag.getString("MemorySide"));
-            memorySide = side != null ? side : Direction.UP;
+        if (this instanceof NeoIMemory memory) {
+            if (tag.contains("MemoryPos")) {
+                Direction side = Direction.byName(tag.getString("MemorySide"));
+                memory.setMemoryPos(BlockPos.of(tag.getLong("MemoryPos")), side != null ? side : Direction.UP);
+            }
+            if (tag.hasUUID("MemoryEntity")) memory.setMemoryEntity(tag.getUUID("MemoryEntity"));
         }
-        if (tag.hasUUID("MemoryEntity")) memoryEntity = tag.getUUID("MemoryEntity");
 
         taskData = tag.getCompound("Task");
 

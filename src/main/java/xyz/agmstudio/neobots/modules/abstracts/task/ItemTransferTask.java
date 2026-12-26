@@ -8,7 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -20,6 +19,7 @@ import xyz.agmstudio.neobots.robos.NeoBotEntity;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 public abstract class ItemTransferTask<D extends ModuleTransferData> extends ModuleTask<D> {
+    protected BlockPos activeTarget = null;
     protected final double reach;
     protected final int cooldown;
     protected boolean skipped = false;
@@ -32,16 +32,14 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
         this.cooldown = cooldown;
     }
 
-    public IItemHandler getInventory() {
-        return new InvWrapper(bot.getInventory());
-    }
+    public IItemHandler getInventory() { return new InvWrapper(bot.getInventory()); }
     public IItemHandler getTarget() {
         IItemHandler handler = data.getHandler(bot, reach);
         if (handler == null) throw NeoBotCrash.INVENTORY_INACCESSIBLE;
         return handler;
     }
     public boolean isTargetDepot() {
-        return bot.level().getBlockState(data.getTarget()).getBlock() == AllBlocks.DEPOT.get();
+        return activeTarget != null && bot.level().getBlockState(activeTarget).getBlock() == AllBlocks.DEPOT.get();
     }
 
     public abstract IItemHandler from();
@@ -51,7 +49,6 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
         this.transferred = tag.getInt("transferred");
         this.tick = tag.getInt("tick");
     }
-
     @Override public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("transferred", transferred);
@@ -63,25 +60,32 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
         this.transferred = value;
         this.setDirty();
     }
+    protected void resolveActiveTarget() {
+        activeTarget = data.resolveTarget(bot);
+        if (activeTarget == null || !data.isSameDimension(bot.level().dimension()))
+            throw NeoBotCrash.TARGET_INACCESSIBLE;
+    }
 
     @Override public void onStart() {
+        resolveActiveTarget();
         if (getTarget() != null)
-            bot.lookAt(EntityAnchorArgument.Anchor.EYES, data.getTarget().getCenter());
+            bot.lookAt(EntityAnchorArgument.Anchor.EYES, activeTarget.getCenter());
     }
 
     @Override public void onStop() {}
-
     @Override public void onFinish() {}
 
     @Override public boolean isDone() {
-        if (data.getTarget() == null || skipped) return true;
+        if (skipped) return true;
+        if (!data.isDynamic() && data.getTarget() == null) return true;
         return transferred >= data.getCount();
     }
 
     @Override public void tick() {
+        if (activeTarget == null) return;
         IItemHandler handler = data.getHandler(bot, reach);
         if (handler == null) throw NeoBotCrash.INVENTORY_INACCESSIBLE;
-        bot.lookAt(EntityAnchorArgument.Anchor.EYES, data.getTarget().getCenter());
+        bot.lookAt(EntityAnchorArgument.Anchor.EYES, activeTarget.getCenter());
         if (transferred >= data.getCount() || tick++ < cooldown) return;
 
         int toMove = isTargetDepot() ? data.getCount() - transferred : 1;
@@ -96,23 +100,20 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
     }
 
     public static abstract class Advanced<D extends ModuleTransferData> extends ItemTransferTask<D> {
-        private final Vec3 target;
+        private Vec3 target = null;
+
         public Advanced(NeoBotEntity bot, D data, double reach, int cooldown) {
             super(bot, data, reach, cooldown);
-            if (data.getTarget() == null) target = null;
-            else {
-                BlockPos pos = data.getTarget().relative(data.getSide());
-                Level level = bot.level();
-                BlockState state = level.getBlockState(pos);
-                VoxelShape shape = state.getCollisionShape(level, pos);
-
-                double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
-                target = new Vec3(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
-            }
         }
 
         @Override public void onStart() {
-            if (!data.isSameDimension(bot.level().dimension())) throw NeoBotCrash.TARGET_INACCESSIBLE;
+            resolveActiveTarget();
+            BlockPos standPos = activeTarget.relative(data.resolveSide(bot));
+            Level level = bot.level();
+            VoxelShape shape = level.getBlockState(standPos).getCollisionShape(level, standPos);
+            double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
+            target = new Vec3(standPos.getX() + 0.5, standPos.getY() + height, standPos.getZ() + 0.5);
+
             if (bot.position().distanceTo(target) > 0.02) bot.getNavigation().moveTo(target.x, target.y, target.z, 0, 1.0);
             else super.onStart();
         }
@@ -127,15 +128,15 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
             } else {
                 double speed = bot.getAttributeValue(Attributes.MOVEMENT_SPEED) / 2.0;
                 double maxStep = Math.min(speed, Math.sqrt(delta.lengthSqr()));
-
                 Vec3 motion = delta.normalize().scale(maxStep);
                 bot.setDeltaMovement(motion.x, bot.getDeltaMovement().y, motion.z);
             }
         }
 
         @Override protected @NotNull Component getOnGoingStatus() {
-            if (!bot.getNavigation().isDone())
-                return Component.translatable("module.create_neobots." + getType() + ".status.on_the_way", data.getTarget().relative(data.getSide()).toShortString()).withStyle(getStatusStyle());
+            if (!bot.getNavigation().isDone() && activeTarget != null)
+                return Component.translatable("module.create_neobots." + getType() + ".status.on_the_way",
+                        activeTarget.relative(data.resolveSide(bot)).toShortString()).withStyle(getStatusStyle());
             return super.getOnGoingStatus();
         }
     }

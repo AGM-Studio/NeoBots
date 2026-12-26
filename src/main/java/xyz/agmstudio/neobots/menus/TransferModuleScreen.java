@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import xyz.agmstudio.neobots.menus.abstracts.AbstractScreen;
 import xyz.agmstudio.neobots.menus.gui.Texture;
+import xyz.agmstudio.neobots.modules.brass.BrassDropModule;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 public class TransferModuleScreen extends AbstractScreen<TransferModuleMenu> {
@@ -46,10 +47,16 @@ public class TransferModuleScreen extends AbstractScreen<TransferModuleMenu> {
 
         int targetColor = 0xcc0000;
         Component target = Component.translatable("gui.create_neobots.not_target.container");
-        if (menu.data.getTarget() != null) {
+        if (menu.data.isDynamic()) {
+            targetColor = 0xd46bff;
+            target = Component.translatable("module.create_neobots.abstract.dynamic_target");
+        } else if (menu.data.getTarget() != null) {
             targetColor = 0xffffff;
             target = menu.getInventory().player.level().getBlockState(menu.data.getTarget()).getBlock().getName()
                     .append(Component.literal(" (" + menu.data.getTarget().toShortString() + ")"));
+        } else if (menu.data instanceof BrassDropModule.Data) {
+            targetColor = 0xffffff;
+            target = Component.translatable("module.create_neobots.brass_drop.tooltip.no_target");
         }
         addLabel(target, 30, 28).withColor(targetColor).withShadow();
     }

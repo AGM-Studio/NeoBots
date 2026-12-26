@@ -20,7 +20,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
@@ -71,22 +70,14 @@ public class BrassChargingModule extends TargetedModuleItem<BrassChargingModule.
     }
 
     public static class Task extends ModuleTask<Data> {
-        private final Vec3 target;
+        private BlockPos activeTarget = null;
+        private Vec3 target = null;
         private ChargingPadBlockEntity pad = null;
         private int chargeTick = 0;
         private boolean skip = false;
+
         public Task(NeoBotEntity bot, Data data) {
             super(bot, data);
-            BlockPos pos = data.getTarget();
-            if (pos == null) target = null;
-            else {
-                Level level = bot.level();
-                BlockState state = level.getBlockState(pos);
-                VoxelShape shape = state.getCollisionShape(level, pos);
-
-                double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
-                target = new Vec3(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
-            }
         }
 
         @Override public String getType() {
@@ -98,8 +89,17 @@ public class BrassChargingModule extends TargetedModuleItem<BrassChargingModule.
                 skip = true;
                 return;
             }
-            if (!data.isSameDimension(bot.level().dimension())) throw NeoBotCrash.TARGET_INACCESSIBLE;
-            if (bot.position().distanceTo(target) > 0.02) bot.getNavigation().moveTo(target.x, target.y, target.z, 0, 1.0);
+            activeTarget = data.resolveTarget(bot);
+            if (activeTarget == null || !data.isSameDimension(bot.level().dimension()))
+                throw NeoBotCrash.TARGET_INACCESSIBLE;
+
+            Level level = bot.level();
+            VoxelShape shape = level.getBlockState(activeTarget).getCollisionShape(level, activeTarget);
+            double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
+            target = new Vec3(activeTarget.getX() + 0.5, activeTarget.getY() + height, activeTarget.getZ() + 0.5);
+
+            if (bot.position().distanceTo(target) > 0.02)
+                bot.getNavigation().moveTo(target.x, target.y, target.z, 0, 1.0);
         }
 
         @Override public void onStop() {
@@ -155,8 +155,9 @@ public class BrassChargingModule extends TargetedModuleItem<BrassChargingModule.
         }
 
         @Override protected @NotNull Component getOnGoingStatus() {
-            if (!bot.getNavigation().isDone())
-                return Component.translatable("module.create_neobots." + getType() + ".status.on_the_way", data.getTarget().toShortString()).withStyle(getStatusStyle());
+            if (!bot.getNavigation().isDone() && activeTarget != null)
+                return Component.translatable("module.create_neobots." + getType() + ".status.on_the_way",
+                        activeTarget.toShortString()).withStyle(getStatusStyle());
             return super.getOnGoingStatus();
         }
     }
@@ -215,7 +216,8 @@ public class BrassChargingModule extends TargetedModuleItem<BrassChargingModule.
 
         @Override public void addTooltip(@NotNull List<Component> tooltip, @NotNull TooltipContext ctx, @NotNull TooltipFlag flags) {
             String trans = "module.create_neobots." + getTranslateKey() + ".tooltip.";
-            if (target != null) tooltip.add(Component.translatable(trans + "target", target.toShortString()).withStyle(ChatFormatting.AQUA));
+            if (dynamic) tooltip.add(Component.translatable("module.create_neobots.abstract.dynamic_target").withStyle(ChatFormatting.LIGHT_PURPLE));
+            else if (target != null) tooltip.add(Component.translatable(trans + "target", target.toShortString()).withStyle(ChatFormatting.AQUA));
             else tooltip.add(Component.translatable(trans + "no_target").withStyle(ChatFormatting.RED));
             tooltip.add(Component.translatable(trans + "mode." + mode, mode == 0 ? value + "%" : NeoBotsHelper.formatSeconds(value)));
             if (skip) tooltip.add(Component.translatable(trans + "skip", skipValue + "%"));
