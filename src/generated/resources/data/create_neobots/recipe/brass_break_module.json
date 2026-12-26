@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create_neobots:brass_module_base"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "create_neobots:andesite_move_to_module"
+    },
+    "P": {
+      "item": "minecraft:iron_pickaxe"
+    }
+  },
+  "pattern": [
+    " P ",
+    "IBI",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_neobots:brass_break_module"
+  }
+}

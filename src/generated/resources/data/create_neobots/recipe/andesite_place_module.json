@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create_neobots:andesite_module_base"
+    },
+    "D": {
+      "item": "create:deployer"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " D ",
+    "IBI",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_neobots:andesite_place_module"
+  }
+}

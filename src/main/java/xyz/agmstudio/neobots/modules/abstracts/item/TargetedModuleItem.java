@@ -4,13 +4,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleBlockPosData;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleData;
+import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 
 public abstract class TargetedModuleItem<D extends ModuleBlockPosData, T extends ModuleTask<D>> extends ModuleItem<D, T> {
     public TargetedModuleItem(String key, Properties properties, ModuleTask.Gen<D, T> taskGenerator, ModuleData.Gen<D> dataGenerator) {
@@ -46,9 +50,26 @@ public abstract class TargetedModuleItem<D extends ModuleBlockPosData, T extends
 
         D data = getData(level, ctx.getItemInHand());
         data.setTarget(pos, level.dimension(), ctx.getClickedFace());
+        data.setDynamic(false);
         data.save();
 
         player.displayClientMessage(getTargetSetMessage(), true);
         return InteractionResult.CONSUME;
+    }
+
+    @Override public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                D data = getData(level, stack);
+                data.setTarget(null, level.dimension());
+                data.setDynamic(true);
+                data.save();
+                player.displayClientMessage(Component.translatable("module.create_neobots.dynamic_on")
+                        .withStyle(ChatFormatting.WHITE), true);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+        return super.use(level, player, hand);
     }
 }

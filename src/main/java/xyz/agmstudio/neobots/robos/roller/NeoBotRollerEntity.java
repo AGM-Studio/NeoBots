@@ -15,16 +15,25 @@ import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 import xyz.agmstudio.neobots.utils.NeoEntityDataAccessor;
 
 public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMainHanded {
+    public static final NeoEntityDataAccessor<Integer> HAND_ACTION =
+            new NeoEntityDataAccessor<>(NeoBotRollerEntity.class, EntityDataSerializers.INT);
     public static final NeoEntityDataAccessor<Integer> MAIN_HAND_SLOT =
             new NeoEntityDataAccessor<>(NeoBotRollerEntity.class, EntityDataSerializers.INT);
 
-public abstract class NeoBotRollerEntity extends NeoBotEntity {
+    public static final int ACTION_NONE = 0;
+    public static final int ACTION_BREAKING = 1;
+    private static final byte EVENT_PLACE = 61;
+    private static final byte EVENT_ATTACK = 62;
+
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState crashAnimationState = new AnimationState();
     public final AnimationState shutdownAnimationState = new AnimationState();
     public final AnimationState turnonAnimationState = new AnimationState();
-    protected int animTick = 0;
+    public final AnimationState breakAnimationState = new AnimationState();
+    public final AnimationState placeAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
 
+    protected int animTick = 0;
     protected State botState = null;
     protected State oldState = null;
     protected boolean turningOn = false;
@@ -57,7 +66,44 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity {
 
     @Override protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         super.defineSynchedData(builder);
+        HAND_ACTION.build(builder, ACTION_NONE);
         MAIN_HAND_SLOT.build(builder, 0);
+    }
+
+    @Override public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (HAND_ACTION.getAccessor().equals(key) && level().isClientSide) {
+            int action = HAND_ACTION.get(this);
+            if (action == ACTION_BREAKING) breakAnimationState.startIfStopped(tickCount);
+            else breakAnimationState.stop();
+        }
+    }
+
+    @Override public void handleEntityEvent(byte id) {
+        if (id == EVENT_PLACE) {
+            placeAnimationState.start(tickCount);
+            return;
+        }
+        if (id == EVENT_ATTACK) {
+            attackAnimationState.start(tickCount);
+            return;
+        }
+        super.handleEntityEvent(id);
+    }
+
+    /** Call on server while mining a block */
+    public void setBreaking(boolean breaking) {
+        if (!level().isClientSide) HAND_ACTION.set(this, breaking ? ACTION_BREAKING : ACTION_NONE);
+    }
+
+    /** Call on server when placing a block or dropping an item */
+    public void triggerPlaceAnimation() {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_PLACE);
+    }
+
+    /** Call on server when attacking an entity */
+    public void triggerAttackAnimation() {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_ATTACK);
     }
 
     public int getAnimTick() {

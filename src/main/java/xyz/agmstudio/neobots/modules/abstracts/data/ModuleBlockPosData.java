@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import xyz.agmstudio.neobots.robos.NeoBotEntity;
 
 import java.util.Objects;
 
@@ -14,6 +15,8 @@ public abstract class ModuleBlockPosData extends ModuleData {
     protected BlockPos target = null;
     protected ResourceLocation dimension = null;
     protected Direction side = null;
+    protected boolean dynamic;
+
     protected ModuleBlockPosData(Level level, ItemStack stack) {
         super(level, stack);
         if (tag.contains("target")) {
@@ -23,19 +26,31 @@ public abstract class ModuleBlockPosData extends ModuleData {
         if (tag.contains("side")) {
             this.side = Direction.byName(tag.getString("side"));
         }
+        this.dynamic = tag.contains("dynamic") && tag.getBoolean("dynamic");
     }
-    public BlockPos getTarget() {
-        return target;
+
+    public boolean isDynamic() { return dynamic; }
+    public void setDynamic(boolean dynamic) {
+        this.dynamic = dynamic;
+        tag.putBoolean("dynamic", dynamic);
     }
-    public Direction getSide() {
-        return side;
+
+    public @Nullable BlockPos resolveTarget(NeoBotEntity bot) {
+        return dynamic ? bot.getMemoryPos() : target;
     }
+    public Direction resolveSide(NeoBotEntity bot) {
+        if (dynamic) return bot.getMemorySide();
+        return side != null ? side : Direction.UP;
+    }
+
+    public BlockPos getTarget() { return target; }
+    public Direction getSide() { return side; }
     public boolean isSameDimension(ResourceKey<Level> dimension) {
+        if (dynamic) return true; // Memory pos is always in the bot's current level
         return dimension != null && Objects.equals(this.dimension, dimension.location());
     }
-    public ResourceLocation getDimension() {
-        return dimension;
-    }
+    public ResourceLocation getDimension() { return dimension; }
+
     public void setTarget(@Nullable BlockPos target, ResourceKey<Level> dimension) {
         this.setTarget(target, dimension, null);
     }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create_neobots:brass_module_base"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "create_neobots:andesite_switch_slot_module"
+    }
+  },
+  "pattern": [
+    " C ",
+    "RBR",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_neobots:brass_switch_slot_module"
+  }
+}

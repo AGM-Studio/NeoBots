@@ -1,11 +1,15 @@
 package xyz.agmstudio.neobots.utils;
 
 import com.simibubi.create.content.logistics.filter.FilterItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
@@ -75,5 +79,36 @@ public interface NeoBotsHelper {
         }
 
         return moved;
+    }
+
+    static Vec3 findStandPos(Level level, BlockPos target, Direction preferredSide, BlockPos botPos) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+
+        // Check preferred horizontal side first, then all 4 horizontal sides, then up
+        Direction[] order = preferredSide.getAxis().isHorizontal()
+                ? new Direction[]{preferredSide, preferredSide.getClockWise(), preferredSide.getCounterClockWise(), preferredSide.getOpposite(), Direction.UP}
+                : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP};
+
+        for (Direction dir : order) {
+            BlockPos candidate = target.relative(dir);
+            if (!isStandable(level, candidate)) continue;
+            double dist = candidate.distSqr(botPos);
+            if (dir == preferredSide) dist -= 2.0; // Slight preference for clicked face
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = candidate;
+            }
+        }
+
+        if (best == null) best = target.relative(preferredSide);
+        VoxelShape shape = level.getBlockState(best).getCollisionShape(level, best);
+        double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
+        return new Vec3(best.getX() + 0.5, best.getY() + height, best.getZ() + 0.5);
+    }
+
+    static boolean isStandable(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
     }
 }

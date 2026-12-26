@@ -15,4 +15,10 @@ public final class CNBMenus {
             REGISTRATE.menu("transfer_menu", TransferModuleMenu::new, () -> TransferModuleScreen::new).register();
     public static final MenuEntry<ChargingModuleMenu> CHARGING_MODULE =
             REGISTRATE.menu("charging_menu", ChargingModuleMenu::new, () -> ChargingModuleScreen::new).register();
+    public static final MenuEntry<SwitchSlotMenu> SWITCH_SLOT_MODULE =
+            REGISTRATE.menu("switch_slot_menu", SwitchSlotMenu::new, () -> SwitchSlotScreen::new).register();
+    public static final MenuEntry<BreakModuleMenu> BREAK_MODULE =
+            REGISTRATE.menu("break_menu", BreakModuleMenu::new, () -> BreakModuleScreen::new).register();
+    public static final MenuEntry<PlaceModuleMenu> PLACE_MODULE =
+            REGISTRATE.menu("place_menu", PlaceModuleMenu::new, () -> PlaceModuleScreen::new).register();
 }
