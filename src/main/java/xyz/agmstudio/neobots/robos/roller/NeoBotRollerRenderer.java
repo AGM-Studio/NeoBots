@@ -19,6 +19,7 @@ public abstract class NeoBotRollerRenderer<B extends NeoBotRollerEntity, M exten
 
     public NeoBotRollerRenderer(EntityRendererProvider.Context context, M model, float shadow) {
         super(context, model, shadow);
+        this.addLayer(new NeoBotItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
     public abstract ResourceLocation TEXTURE();

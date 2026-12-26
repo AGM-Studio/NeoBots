@@ -1,10 +1,22 @@
 package xyz.agmstudio.neobots.robos.roller;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
+import xyz.agmstudio.neobots.robos.NeoIMainHanded;
+import xyz.agmstudio.neobots.utils.NeoEntityDataAccessor;
+
+public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMainHanded {
+    public static final NeoEntityDataAccessor<Integer> MAIN_HAND_SLOT =
+            new NeoEntityDataAccessor<>(NeoBotRollerEntity.class, EntityDataSerializers.INT);
 
 public abstract class NeoBotRollerEntity extends NeoBotEntity {
     public final AnimationState idleAnimationState = new AnimationState();
@@ -21,6 +33,32 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity {
     protected double wheelRot = 0;
     private double prevWheelX = 0;
     private double prevWheelZ = 0;
+
+
+    @Override public int getMainHand() {
+        return MAIN_HAND_SLOT.get(this);
+    }
+    @Override public void setMainHand(int slot) {
+        int clamped = Math.min(getInventoryCapacity() - 1, Math.max(0, slot));
+        MAIN_HAND_SLOT.set(this, clamped);
+    }
+
+    @Override public @NotNull ItemStack getItemBySlot(@NotNull EquipmentSlot slot) {
+        if (slot == EquipmentSlot.MAINHAND) return getInventory().getItem(getMainHand());
+        return super.getItemBySlot(slot);
+    }
+    @Override public void setItemSlot(@NotNull EquipmentSlot slot, @NotNull ItemStack stack) {
+        if (slot == EquipmentSlot.MAINHAND) {
+            getInventory().setItem(getMainHand(), stack);
+            return;
+        }
+        super.setItemSlot(slot, stack);
+    }
+
+    @Override protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        MAIN_HAND_SLOT.build(builder, 0);
+    }
 
     public int getAnimTick() {
         return animTick;

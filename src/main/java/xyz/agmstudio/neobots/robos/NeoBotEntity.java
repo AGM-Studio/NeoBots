@@ -323,6 +323,9 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
         tag.putBoolean("OnCooldown", onCooldown);
         tag.putInt("State", state == State.CRASHED ? 2 + lastCrash.id : state.getValue());
 
+        if (this instanceof NeoIMainHanded handed)
+            tag.putInt("MainHand", handed.getMainHand());
+
         if (task == null) return;
         CompoundTag taskTag = task.save();
         taskTag.putString("id", task.getId());
@@ -350,6 +353,9 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
             }
         }
 
+        if (this instanceof NeoIMainHanded handed)
+            handed.setMainHand(tag.getInt("MainHand"));
+
         taskData = tag.getCompound("Task");
 
         recalculateInventoryCapacity();
@@ -369,5 +375,10 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
             if (stack.getItem() instanceof InventoryUpgradeItem upgrade) upgrades += upgrade.getUpgradeSize();
 
         inventoryCapacity = Math.min(BASE_INVENTORY_SLOTS + upgrades, MAX_INVENTORY_SLOTS);
+        if (this instanceof NeoIMainHanded handed) {
+            int main = handed.getMainHand();
+            if (main < 0 || main >= inventoryCapacity)
+                handed.setMainHand(main); // Handled by method clamping
+        }
     }
 }

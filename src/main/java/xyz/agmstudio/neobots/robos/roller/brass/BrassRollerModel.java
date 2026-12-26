@@ -39,6 +39,10 @@ public class BrassRollerModel<T extends BrassRoller> extends NeoBotRollerModel<T
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
+    @Override protected float getHandOffsetY() {
+        return 0.4375f;
+    }
+
     public BrassRollerModel(ModelPart root) {
         super(root);
     }

@@ -16,6 +16,7 @@ import xyz.agmstudio.neobots.index.CNBMenus;
 import xyz.agmstudio.neobots.menus.abstracts.AbstractMenu;
 import xyz.agmstudio.neobots.modules.abstracts.item.ModuleItem;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
+import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 import xyz.agmstudio.neobots.upgrades.UpgradeItem;
 
 
@@ -28,6 +29,7 @@ public class NeoBotMenu extends AbstractMenu {
     protected final NeoBotEntity bot;
     protected final DataSlot activeModule = DataSlot.standalone();
     protected final DataSlot moduleCapacity = DataSlot.standalone();
+    protected final DataSlot mainHandSlot = DataSlot.standalone();
 
     protected final SlotGroupHolder batteryGroup;
     protected final SlotGroupHolder moduleGroup;
@@ -51,6 +53,7 @@ public class NeoBotMenu extends AbstractMenu {
 
         addDataSlot(activeModule);
         addDataSlot(moduleCapacity);
+        addDataSlot(mainHandSlot);
 
         moduleGroup       = addSlotGroup(bot.getModuleInventory(), 5, 8, -108, 40).pad(2)
                 .withSlotSize(20, 20).build(this, true);
@@ -131,5 +134,6 @@ public class NeoBotMenu extends AbstractMenu {
 
         activeModule.set(bot.getActiveModuleIndex());
         moduleCapacity.set(bot.getModuleCapacity());
+        mainHandSlot.set(bot instanceof NeoIMainHanded handed ? handed.getMainHand() : -1);
     }
 }
