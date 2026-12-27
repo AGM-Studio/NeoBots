@@ -14,6 +14,7 @@ import xyz.agmstudio.neobots.menus.abstracts.AbstractMenu;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleData;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleTransferData;
 import xyz.agmstudio.neobots.modules.abstracts.item.ModuleItem;
+import xyz.agmstudio.neobots.modules.abstracts.item.TargetedModuleItem;
 
 public class TransferModuleMenu extends AbstractMenu {
     protected final ModuleTransferData data;
@@ -46,6 +47,9 @@ public class TransferModuleMenu extends AbstractMenu {
             data.save();
         } else if (id == 1) {
             data.save(inventory.player.getMainHandItem());
+        } else if (id == 2 && module.getItem() instanceof TargetedModuleItem<?, ?> tm && tm.supportsDynamicTarget()) {
+            data.setDynamic(value);
+            data.save();
         }
     }
     @Override public void handlePacket(int id, int value) {

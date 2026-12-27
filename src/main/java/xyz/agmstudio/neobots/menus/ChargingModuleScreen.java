@@ -17,9 +17,11 @@ public class ChargingModuleScreen extends AbstractScreen<ChargingModuleMenu> {
     private int mode;
     private int value;
     private boolean skip;
+    private boolean dynamic;
     private int skipValue;
 
     private final IconButton skipButton;
+    private final IconButton dynamicButton;
     private final ScrollInput skipInput;
     private ScrollInput valueInput = null;
 
@@ -29,6 +31,7 @@ public class ChargingModuleScreen extends AbstractScreen<ChargingModuleMenu> {
         this.mode = menu.data.getMode();
         this.value = menu.data.getValue();
         this.skip = menu.data.getSkip();
+        this.dynamic = menu.data.isDynamic();
         this.skipValue = menu.data.getSkipValue();
 
         addPlayerInventoryTitle(8, 110);
@@ -71,6 +74,12 @@ public class ChargingModuleScreen extends AbstractScreen<ChargingModuleMenu> {
             sendPacket(0, skip);
             updateIconButtons();
         });
+        dynamicButton = addIconButton(40, 79, AllIcons.I_DICE).withCallback(() -> {
+            dynamic = !dynamic;
+            sendPacket(2, dynamic);
+            updateIconButtons();
+        });
+        dynamicButton.setToolTip(Component.translatable("gui.create_neobots.tooltip.dynamic_target"));
         addIconButton(148, 79, AllIcons.I_CONFIRM).withCallback(() -> {
             sendPacket(1, true);
             menu.getInventory().player.closeContainer();
@@ -90,7 +99,9 @@ public class ChargingModuleScreen extends AbstractScreen<ChargingModuleMenu> {
     }
 
     @Override protected boolean isIconButtonActive(IconButton button) {
-        return button == skipButton && skip;
+        if (button == skipButton) return skip;
+        if (button == dynamicButton) return dynamic;
+        return false;
     }
 
     @Override protected Texture getBackground() {

@@ -9,6 +9,8 @@
   "gui_term.create_neobots.mode": "Mode",
   "gui_term.create_neobots.percent": "Percent",
   "gui_term.create_neobots.seconds": "Seconds",
+  "gui_term.create_neobots.memory": "Memory",
+  "gui_term.create_neobots.use_memory": "Using bot memory",
   "gui_term.create_neobots.skip_if_above": "Skip if above: %s",
   "gui_term.create_neobots.set_slot": "Set Slot",
   "gui_term.create_neobots.next_n": "Next N",
@@ -32,11 +34,12 @@
   "state.create_neobots.stopped": "Turned off!",
   "state.create_neobots.crashed": "Crashed: ",
 
+  "gui.create_neobots.tooltip.dynamic_target": "Toggle using the memorized block. Best to be paired with search modules first",
+  "gui.create_neobots.tooltip.skip_transfer": "Toggle skip mode. If no space or item is available, will move on to next task instead of waiting.",
+
   "module.create_neobots.abstract.target_set": "Target set.",
   "module.create_neobots.abstract.target_cleared": "Target cleared.",
   "module.create_neobots.abstract.invalid_target": "That's not a valid target.",
-  "module.create_neobots.abstract.dynamic_on": "Switched to Dynamic Memory Target.",
-  "module.create_neobots.abstract.dynamic_off": "Switched to Fixed Block Target.",
   "module.create_neobots.abstract.dynamic_target": "• Target: Dynamic (Memory)",
 
   "module.create_neobots.charging.tooltip.description": "Orders the bot to connect to charging pad it's _standing on_ and charge its battery. Will charge till it reaches 95% of the equipped capacity.",

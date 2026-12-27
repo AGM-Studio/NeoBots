@@ -36,6 +36,9 @@ public class ChargingModuleMenu extends AbstractMenu {
             data.save();
         } else if (id == 1) {
             data.save(inventory.player.getMainHandItem());
+        } else if (id == 2) {
+            data.setDynamic(value);
+            data.save();
         }
     }
     @Override public void handlePacket(int id, int value) {

@@ -12,13 +12,16 @@ public class PlaceModuleScreen extends AbstractScreen<PlaceModuleMenu> {
 
     private boolean skip;
     private boolean sneak;
+    private boolean dynamic;
     private final IconButton skipButton;
     private final IconButton sneakButton;
+    private final IconButton dynamicButton;
 
     public PlaceModuleScreen(PlaceModuleMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.skip = menu.data.getSkip();
         this.sneak = menu.data.getSneak();
+        this.dynamic = menu.data.isDynamic();
 
         addPlayerInventoryTitle(8, 110);
         addTitleCentered(4).withColor(0x582424);
@@ -34,6 +37,12 @@ public class PlaceModuleScreen extends AbstractScreen<PlaceModuleMenu> {
             updateIconButtons();
         });
         sneakButton.setToolTip(Component.translatable("gui_term.create_neobots.sneak_place"));
+        dynamicButton = addIconButton(84, 79, AllIcons.I_DICE).withCallback(() -> {
+            dynamic = !dynamic;
+            sendPacket(3, dynamic);
+            updateIconButtons();
+        });
+        dynamicButton.setToolTip(Component.translatable("gui.create_neobots.tooltip.dynamic_target"));
 
         addIconButton(148, 79, AllIcons.I_CONFIRM).withCallback(() -> {
             sendPacket(1, true);
@@ -43,22 +52,23 @@ public class PlaceModuleScreen extends AbstractScreen<PlaceModuleMenu> {
         addLabel(s -> Component.translatable(skip ? "gui_term.create_neobots.skip_occupied" : "gui_term.create_neobots.wait_space"),
                 54, 52).withColor(0xffffff).withShadow();
 
-        int targetColor = 0xcc0000;
-        Component target = Component.translatable("gui.create_neobots.not_target.block");
-        if (menu.data.isDynamic()) {
-            targetColor = 0xd46bff;
-            target = Component.translatable("module.create_neobots.abstract.dynamic_target");
-        } else if (menu.data.getTarget() != null) {
-            targetColor = 0xffffff;
-            target = Component.literal(menu.data.getTarget().toShortString());
-        }
-        addLabel(target, 30, 28).withColor(targetColor).withShadow();
+
+        addLabel(s -> {
+            if (dynamic) return Component.translatable("gui_term.create_neobots.use_memory");
+            if (menu.data.getTarget() != null) return Component.literal(menu.data.getTarget().toShortString());
+            return Component.translatable("gui.create_neobots.not_target.block");
+        }, 30, 28).withColor(() -> {
+            if (dynamic) return 0xd46bff;
+            return menu.data.getTarget() != null ? 0xffffff : 0xcc0000;
+        }).withShadow();
+
         updateIconButtons();
     }
 
     @Override protected boolean isIconButtonActive(IconButton button) {
         if (button == skipButton) return skip;
         if (button == sneakButton) return sneak;
+        if (button == dynamicButton) return dynamic;
         return false;
     }
     @Override protected Texture getBackground() { return BG; }

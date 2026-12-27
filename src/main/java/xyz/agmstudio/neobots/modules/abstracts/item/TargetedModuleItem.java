@@ -64,24 +64,15 @@ public abstract class TargetedModuleItem<D extends ModuleBlockPosData, T extends
     @Override public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
-            if (supportsDynamicTarget()) {
-                if (!level.isClientSide) {
-                    D data = getData(level, stack);
-                    data.setTarget(null, level.dimension());
-                    boolean next = !data.isDynamic();
-                    data.setDynamic(next);
-                    data.save();
-                    player.displayClientMessage(Component.translatable(
-                            next ? "module.create_neobots.abstract.dynamic_on" : "module.create_neobots.abstract.dynamic_off"
-                    ).withStyle(next ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW), true);
-                }
-            } else {
-                if (!level.isClientSide) {
-                    D data = getData(level, stack);
-                    data.setTarget(null, level.dimension());
-                    data.save();
-                    player.displayClientMessage(Component.translatable("module.create_neobots.abstract.target_cleared").withStyle(ChatFormatting.YELLOW), true);
-                }
+            if (!level.isClientSide) {
+                D data = getData(level, stack);
+                data.setTarget(null, level.dimension());
+                data.setDynamic(false);
+                data.save();
+                player.displayClientMessage(
+                        Component.translatable("module.create_neobots.abstract.target_cleared").withStyle(ChatFormatting.YELLOW),
+                        true
+                );
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
