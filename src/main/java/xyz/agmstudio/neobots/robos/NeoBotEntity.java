@@ -274,6 +274,13 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
     @Override protected boolean shouldDropLoot() {
         return true;
     }
+    @Override public void onRemovedFromLevel() {
+        if (!level().isClientSide && task != null) {
+            task.onStop();
+            task = null;
+        }
+        super.onRemovedFromLevel();
+    }
 
     // Attributes
     public static AttributeSupplier.Builder createAttributes() {

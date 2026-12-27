@@ -26,6 +26,14 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
     protected int transferred = 0;
     protected int tick = 0;
 
+    private boolean containerOpened = false;
+    private void closeContainer() {
+        if (containerOpened && activeTarget != null) {
+            NeoBotsHelper.Container.close(bot, activeTarget);
+            containerOpened = false;
+        }
+    }
+
     public ItemTransferTask(NeoBotEntity bot, D data, double reach, int cooldown) {
         super(bot, data);
         this.reach = reach;
@@ -72,8 +80,12 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
             bot.lookAt(EntityAnchorArgument.Anchor.EYES, activeTarget.getCenter());
     }
 
-    @Override public void onStop() {}
-    @Override public void onFinish() {}
+    @Override public void onStop() {
+        closeContainer();
+    }
+    @Override public void onFinish() {
+        closeContainer();
+    }
 
     @Override public boolean isDone() {
         if (skipped) return true;
@@ -85,6 +97,13 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
         if (activeTarget == null) return;
         IItemHandler handler = data.getHandler(bot, reach);
         if (handler == null) throw NeoBotCrash.INVENTORY_INACCESSIBLE;
+        if (!containerOpened) {
+            NeoBotsHelper.Container.open(bot, activeTarget);
+            containerOpened = true;
+        } else {
+            NeoBotsHelper.Container.keepOpen(bot, activeTarget);
+        }
+
         bot.lookAt(EntityAnchorArgument.Anchor.EYES, activeTarget.getCenter());
         if (transferred >= data.getCount() || tick++ < cooldown) return;
 
