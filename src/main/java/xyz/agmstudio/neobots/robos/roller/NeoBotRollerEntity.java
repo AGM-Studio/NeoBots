@@ -22,7 +22,7 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
 
     public static final int ACTION_NONE = 0;
     public static final int ACTION_BREAKING = 1;
-    private static final byte EVENT_PLACE = 61;
+    private static final byte EVENT_INTERACT = 61;
     private static final byte EVENT_ATTACK = 62;
 
     public final AnimationState idleAnimationState = new AnimationState();
@@ -80,7 +80,7 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
     }
 
     @Override public void handleEntityEvent(byte id) {
-        if (id == EVENT_PLACE) {
+        if (id == EVENT_INTERACT) {
             placeAnimationState.start(tickCount);
             return;
         }
@@ -91,18 +91,13 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
         super.handleEntityEvent(id);
     }
 
-    /** Call on server while mining a block */
-    public void setBreaking(boolean breaking) {
+    @Override public void setBreaking(boolean breaking) {
         if (!level().isClientSide) HAND_ACTION.set(this, breaking ? ACTION_BREAKING : ACTION_NONE);
     }
-
-    /** Call on server when placing a block or dropping an item */
-    public void triggerPlaceAnimation() {
-        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_PLACE);
+    @Override public void triggerInteractAnimation() {
+        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_INTERACT);
     }
-
-    /** Call on server when attacking an entity */
-    public void triggerAttackAnimation() {
+    @Override public void triggerAttackAnimation() {
         if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_ATTACK);
     }
 

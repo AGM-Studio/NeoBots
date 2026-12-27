@@ -143,7 +143,7 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
                 ItemEntity item = new ItemEntity(level, spawn.x, spawn.y, spawn.z, droppedStack);
                 item.setDeltaMovement(Vec3.ZERO);
                 level.addFreshEntity(item);
-                if (bot instanceof NeoBotRollerEntity roller) roller.triggerPlaceAnimation();
+                if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
                 dropped += droppedStack.getCount();
                 setDirty();
             } else {

@@ -26,7 +26,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
-import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
+import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 
 import java.util.*;
 
@@ -152,7 +152,7 @@ public interface NeoBotsHelper {
                 level.playSound(null, pos, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.5F, pitch);
             }
 
-            if (bot instanceof NeoBotRollerEntity roller) roller.triggerPlaceAnimation();
+            if (bot instanceof NeoIMainHanded handed) handed.triggerInteractAnimation();
         }
 
         public static void keepOpen(@NotNull NeoBotEntity bot, BlockPos pos) {

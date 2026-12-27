@@ -66,7 +66,7 @@ public class AndesiteDropModule extends ModuleItem<AndesiteDropModule.Data, Ande
                 ItemEntity entity = new ItemEntity(bot.level(), pos.x, pos.y, pos.z, extracted);
                 entity.setDeltaMovement(vel.x, 0.1, vel.z);
                 bot.level().addFreshEntity(entity);
-                if (bot instanceof NeoBotRollerEntity roller) roller.triggerPlaceAnimation();
+                if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
             }
             done = true;
         }

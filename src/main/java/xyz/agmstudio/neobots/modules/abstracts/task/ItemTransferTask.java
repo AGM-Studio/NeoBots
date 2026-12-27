@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleTransferData;
 import xyz.agmstudio.neobots.robos.NeoBotCrash;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
+import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 public abstract class ItemTransferTask<D extends ModuleTransferData> extends ModuleTask<D> {
@@ -109,7 +110,10 @@ public abstract class ItemTransferTask<D extends ModuleTransferData> extends Mod
 
         int toMove = isTargetDepot() ? data.getCount() - transferred : 1;
         int moved = NeoBotsHelper.moveItems(bot.level(), from(), to(), data.getFilter(), toMove);
-        if (moved > 0) setTransferred(transferred + moved);
+        if (moved > 0) {
+            if (isTargetDepot() && bot instanceof NeoIMainHanded handed) handed.triggerInteractAnimation();
+            setTransferred(transferred + moved);
+        }
         else skipped = data.getSkip();
         tick = 0;
     }

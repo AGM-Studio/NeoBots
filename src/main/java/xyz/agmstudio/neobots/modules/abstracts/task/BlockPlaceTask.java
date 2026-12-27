@@ -71,7 +71,7 @@ public abstract class BlockPlaceTask<D extends ModuleBlockPosData> extends Modul
         fake.setShiftKeyDown(false);
         if (result.consumesAction()) {
             fake.syncTo(bot);
-            if (bot instanceof NeoBotRollerEntity roller) roller.triggerPlaceAnimation();
+            if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
             finished = true;
         } else if (shouldSkipIfUnavailable()) {
             finished = true;
