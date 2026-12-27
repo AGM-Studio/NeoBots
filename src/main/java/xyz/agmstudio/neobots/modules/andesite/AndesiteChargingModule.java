@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.block.charging_pad.ChargingPadBlockEntity;
 import xyz.agmstudio.neobots.index.CNBItems;
-import xyz.agmstudio.neobots.modules.abstracts.item.ModuleTier;
-import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleData;
 import xyz.agmstudio.neobots.modules.abstracts.item.ModuleItem;
+import xyz.agmstudio.neobots.modules.abstracts.item.ModuleTier;
+import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.robos.NeoBotCrash;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
 
@@ -75,6 +75,12 @@ public class AndesiteChargingModule extends ModuleItem<AndesiteChargingModule.Da
             if (pad.getOwner() == null) pad.setOwner(bot);
             else if (pad.getOwner() != bot) return;
             bot.chargeEnergy((int) pad.getSpeed());
+        }
+
+        @Override protected Object @NotNull [] getTranslateArgs() {
+            return new Object[]{
+                    (100 * bot.getEnergy() / bot.getTotalEnergy()) + "%"
+            };
         }
     }
     public static class Data extends ModuleData {
