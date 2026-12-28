@@ -31,26 +31,18 @@ public class BreakModuleMenu extends AbstractMenu {
             this.data = d;
         } else throw new IllegalArgumentException("Invalid module type for BreakModuleMenu");
 
-        this.filterSlot = new FilterSlot(data.getFilter(), 26, 48, f -> { data.setFilter(f); data.save(); });
+        this.filterSlot = new FilterSlot(data.getFilter(), 20, 51, f -> { data.setFilter(f); data.save(); });
         this.filterHolder = SlotGroupHolder.of(this, filterSlot);
 
-        addPlayerInventory(8, 121, this.data.getStack());
-        addSlot(new PreviewSlot(data.getStack(), 18, 80));
+        addPlayerInventory(8, 123, this.data.getStack());
+        addSlot(new PreviewSlot(data.getStack(), 18, 82));
     }
 
     @Override public void handlePacket(int id, boolean value) {
-        if (id == 0) {
-            data.setSkip(value);
-            data.save();
-        } else if (id == 1) {
-            data.save(inventory.player.getMainHandItem());
-        } else if (id == 2) {
-            data.setDynamic(value);
-            data.save();
-        } else if (id == 3) {
-            data.setPickup(value);
-            data.save();
-        }
+        if (id == -1) data.save(inventory.player.getMainHandItem());
+        else if (id == 0) { data.setSkip(value); data.save(); }
+        else if (id == 1) { data.setDynamic(value); data.save(); }
+        else if (id == 2) { data.setPickup(value); data.save(); }
     }
 
     @Override public boolean stillValid(@NotNull Player player) { return player.getMainHandItem() == module; }

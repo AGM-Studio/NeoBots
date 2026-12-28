@@ -2,11 +2,15 @@ package xyz.agmstudio.neobots.menus.abstracts;
 
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
+import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.menus.gui.FrameTexture;
 import xyz.agmstudio.neobots.menus.gui.HFrameTexture;
 import xyz.agmstudio.neobots.menus.gui.Texture;
+
+import java.util.function.Consumer;
 
 public abstract class ModuleScreen<T extends AbstractMenu> extends AbstractScreen<T> {
     public static final int PANEL_WIDTH = 176;
@@ -47,5 +51,13 @@ public abstract class ModuleScreen<T extends AbstractMenu> extends AbstractScree
         IconButton btn = addIconButton(nextActionX, actionBarY + 6, icon).withCallback(onPress);
         nextActionX += 22;
         return btn;
+    }
+    protected ToggleButton addActionToggle(ScreenElement icon, int packetId, boolean initial, @Nullable Component tooltip) {
+        return addActionToggle(icon, initial, v -> sendPacket(packetId, v), tooltip);
+    }
+    protected ToggleButton addActionToggle(ScreenElement icon, boolean initial, Consumer<Boolean> onToggle, @Nullable Component tooltip) {
+        ToggleButton toggle = addToggleButton(nextActionX, actionBarY + 6, icon, initial, onToggle, tooltip);
+        nextActionX += 22;
+        return toggle;
     }
 }

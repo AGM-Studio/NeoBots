@@ -1,110 +1,80 @@
 package xyz.agmstudio.neobots.menus;
 
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import xyz.agmstudio.neobots.menus.abstracts.AbstractScreen;
-import xyz.agmstudio.neobots.menus.gui.Texture;
+import xyz.agmstudio.neobots.menus.abstracts.ModuleScreen;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 import java.util.List;
 
-public class ChargingModuleScreen extends AbstractScreen<ChargingModuleMenu> {
-    private static final Texture BG = new Texture("textures/gui/charging_panel.png", 176, 203);
-
+public class ChargingModuleScreen extends ModuleScreen<ChargingModuleMenu> {
     private int mode;
     private int value;
-    private boolean skip;
-    private boolean dynamic;
     private int skipValue;
-
-    private final IconButton skipButton;
-    private final IconButton dynamicButton;
-    private final ScrollInput skipInput;
-    private ScrollInput valueInput = null;
+    private ScrollInput valueInput;
+    private ScrollInput skipInput;
 
     public ChargingModuleScreen(ChargingModuleMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-
+        super(menu, inv, title, 99);
         this.mode = menu.data.getMode();
         this.value = menu.data.getValue();
-        this.skip = menu.data.getSkip();
-        this.dynamic = menu.data.isDynamic();
         this.skipValue = menu.data.getSkipValue();
 
-        addPlayerInventoryTitle(8, 110);
+        var skip = addActionToggle(AllIcons.I_SKIP_MISSING, menu.data.getSkip(), v -> {
+            if (skipInput != null) skipInput.visible = v;
+            sendPacket(0, v);
+        }, Component.translatable("gui.create_neobots.tooltip.skip_charging"));
 
-        addSelectionScrollInput(95, 27, 52, 10, List.of(
-                Component.translatable("gui_term.create_neobots.percent"),
-                Component.translatable("gui_term.create_neobots.seconds")
-        )).titled(Component.translatable("gui_term.create_neobots.mode"))
-                .setState(mode)
-                .calling(mode -> {
-                    this.mode = mode;
-                    if (this.mode == 0 && value > 100) {
-                        if (valueInput != null) valueInput.setState(100);
-                        sendPacket(1, 100);
-                        value = 100;
-                    }
-                    sendPacket(0, mode);
-                });
-        valueInput = addScrollInput(27, 27, 52, 10).withRange(0, 3600)
+        var dynamic = addActionToggle(AllIcons.I_DICE, 1, menu.data.isDynamic(),
+                Component.translatable("gui.create_neobots.tooltip.dynamic_target"));
+
+        addTextBox(18, 25, 140, s -> {
+            if (dynamic.get()) return Component.translatable("gui_term.create_neobots.use_memory");
+            if (menu.data.getTarget() != null)
+                return Component.translatable("gui_term.create_neobots.targeting", Component.literal(menu.data.getTarget().toShortString()));
+            return Component.translatable("gui.create_neobots.not_target.block");
+        }).withColor(() -> dynamic.get() || menu.data.getTarget() != null ? 0xffffff : 0xcc0000);
+
+        valueInput = addSlideBox(18, 49, 66, s -> mode == 0 ? Component.literal(value + "%") : NeoBotsHelper.formatSeconds(value))
+                .withRange(0, 3600)
                 .setState(value)
                 .titled(Component.translatable("gui_term.create_neobots.value"))
-                .calling(value -> {
-                    if (mode == 0 && value > 100) {
-                        if (valueInput != null) valueInput.setState(100);
+                .calling(v -> {
+                    if (mode == 0 && v > 100) {
+                        valueInput.setState(100);
                         this.value = 100;
-                    } else this.value = value;
+                    } else this.value = v;
                     sendPacket(1, this.value);
                 });
-        skipInput = addScrollInput(51, 51, 96, 10).withRange(0, 100)
-                .titled(Component.translatable("gui_term.create_neobots.value"))
-                .calling(value -> {
-                    this.skipValue = value;
-                    sendPacket(2, this.skipValue);
+
+        addSelectionSlideBox(90, 49, 68, List.of(
+                Component.translatable("gui_term.create_neobots.percent"),
+                Component.translatable("gui_term.create_neobots.seconds")
+        ), s -> Component.translatable(mode == 0 ? "gui_term.create_neobots.percent" : "gui_term.create_neobots.seconds"))
+                .titled(Component.translatable("gui_term.create_neobots.mode"))
+                .setState(mode)
+                .calling(m -> {
+                    this.mode = m;
+                    if (this.mode == 0 && value > 100) {
+                        valueInput.setState(100);
+                        value = 100;
+                        sendPacket(1, 100);
+                    }
+                    sendPacket(0, m);
                 });
-        skipInput.visible = skip;
 
-        skipButton = addIconButton(25, 47, AllIcons.I_SKIP_MISSING).withCallback(() -> {
-            skip = !skip;
-            skipInput.visible = skip;
-            sendPacket(0, skip);
-            updateIconButtons();
-        });
-        dynamicButton = addIconButton(40, 79, AllIcons.I_DICE).withCallback(() -> {
-            dynamic = !dynamic;
-            sendPacket(2, dynamic);
-            updateIconButtons();
-        });
-        dynamicButton.setToolTip(Component.translatable("gui.create_neobots.tooltip.dynamic_target"));
-        addIconButton(148, 79, AllIcons.I_CONFIRM).withCallback(() -> {
-            sendPacket(1, true);
-            menu.getInventory().player.closeContainer();
-        });
-
-
-        addTitleCentered(4).withColor(0x582424);
-        addLabel(s -> skip ?
-                Component.translatable("gui_term.create_neobots.skip_if_above", skipValue + "%") :
-                Component.translatable("gui_term.create_neobots.disabled"), 54, 52).withColor(() -> skip ? 0xffffff : 0x404040).withShadow();
-        addLabel(s -> mode == 0 ?
-                Component.translatable("gui_term.create_neobots.percent") :
-                Component.translatable("gui_term.create_neobots.seconds"), 98, 28).withColor(0xffffff).withShadow();
-        addLabel(s -> mode == 0 ?
-                Component.literal(value + "%") :
-                NeoBotsHelper.formatSeconds(value), 30, 28).withColor(0xffffff).withShadow();
-    }
-
-    @Override protected boolean isIconButtonActive(IconButton button) {
-        if (button == skipButton) return skip;
-        if (button == dynamicButton) return dynamic;
-        return false;
-    }
-
-    @Override protected Texture getBackground() {
-        return BG;
+        skipInput = addSlideBox(18, 73, 140, s -> skip.get()
+                ? Component.translatable("gui_term.create_neobots.skip_if_above", skipValue + "%")
+                : Component.translatable("gui_term.create_neobots.disabled").withColor(0x999999))
+                .withRange(0, 100)
+                .setState(skipValue)
+                .titled(Component.translatable("gui_term.create_neobots.value"))
+                .calling(v -> {
+                    this.skipValue = v;
+                    sendPacket(2, v);
+                });
+        skipInput.visible = skip.get();
     }
 }

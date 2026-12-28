@@ -19,15 +19,15 @@ import xyz.agmstudio.neobots.menus.gui.Label;
 import xyz.agmstudio.neobots.menus.gui.Texture;
 import xyz.agmstudio.neobots.network.MenuPacket;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractContainerScreen<T> {
     protected final List<Consumer<AbstractScreen<?>>> onInitActions = new ArrayList<>();
+    protected final Map<IconButton, BooleanSupplier> iconButtonStates = new HashMap<>();
     protected final List<Supplier<Drawable.Drawer>> drawers = new ArrayList<>();
     protected final List<WidgetHolder<?>> widgets = new ArrayList<>();
     protected final List<Supplier<Label>> labels = new ArrayList<>();
@@ -110,7 +110,7 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         this.leftPos += l;
     }
 
-    // Element Generators
+    // ---- Element Generators
     protected Label addLabel(Function<AbstractScreen<?>, Component> text, int x, int y) {
         Label label = new Label(text, x, y);
         this.labels.add(() -> label);
@@ -157,9 +157,31 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         this.widgets.add(new WidgetHolder<>(button, x, y));
         return button;
     }
+
+    protected ToggleButton addToggleButton(int x, int y, ScreenElement icon, int packetId, boolean initial, @Nullable Component tooltip) {
+        return addToggleButton(x, y, icon, initial, v -> sendPacket(packetId, v), tooltip);
+    }
+    protected ToggleButton addToggleButton(int x, int y, ScreenElement icon, boolean initial, Consumer<Boolean> onToggle, @Nullable Component tooltip) {
+        ToggleButton[] holder = new ToggleButton[1];
+        IconButton btn = addIconButton(x, y, icon).withCallback(() -> {
+            boolean next = !holder[0].get();
+            holder[0].set(next);
+            onToggle.accept(next);
+            updateIconButtons();
+        });
+        if (tooltip != null) btn.setToolTip(tooltip);
+        holder[0] = new ToggleButton(btn, initial);
+        iconButtonStates.put(btn, holder[0]::get);
+        return holder[0];
+    }
+
     protected void updateIconButtons() {
-        for (WidgetHolder<?> widget: widgets)
-            if (widget.get() instanceof IconButton button) button.green = isIconButtonActive(button);
+        for (WidgetHolder<?> widget : widgets) {
+            if (widget.get() instanceof IconButton button) {
+                BooleanSupplier state = iconButtonStates.get(button);
+                button.green = state != null ? state.getAsBoolean() : isIconButtonActive(button);
+            }
+        }
     }
     protected boolean isIconButtonActive(IconButton button) {
         return false;
@@ -197,27 +219,30 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         return addSlideBox(HFrameTexture.SLIDE_BOX_POINTING, x, y, width, text);
     }
     protected ScrollInput addSlideBox(@NotNull HFrameTexture frame, int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
-        addTextureDrawer(frame.at(x, y, width, false));
+        addTextureDrawer(frame.at(x, y, width + 3, false));
         int innerX = x + frame.left;
-        int innerW = width - frame.left - frame.right;
-        ScrollInput input = addScrollInput(innerX, y + 2, innerW, 10);
-        addLabel(text, innerX + 2, y + 3).withColor(0xffffff).withShadow();
+        int innerW = width - frame.left - frame.right + 3;
+        ScrollInput input = addScrollInput(innerX, y + 3, innerW, 14);
+        addLabel(text, innerX + 2, y + 6).withColor(0xffffff).withShadow();
         return input;
     }
     protected SelectionScrollInput addSelectionSlideBox(int x, int y, int width, List<? extends Component> options, Function<AbstractScreen<?>, Component> text) {
         return addSelectionSlideBox(HFrameTexture.SLIDE_BOX_POINTING, x, y, width, options, text);
     }
     protected SelectionScrollInput addSelectionSlideBox(@NotNull HFrameTexture frame, int x, int y, int width, List<? extends Component> options, Function<AbstractScreen<?>, Component> text) {
-        addTextureDrawer(frame.at(x, y, width, false));
+        addTextureDrawer(frame.at(x, y, width + 3, false));
         int innerX = x + frame.left;
-        int innerW = width - frame.left - frame.right;
-        SelectionScrollInput input = addSelectionScrollInput(innerX, y + 2, innerW, 10, options);
-        addLabel(text, innerX + 2, y + 3).withColor(0xffffff).withShadow();
+        int innerW = width - frame.left - frame.right + 3;
+        SelectionScrollInput input = addSelectionScrollInput(innerX, y + 3, innerW, 14, options);
+        addLabel(text, innerX + 2, y + 6).withColor(0xffffff).withShadow();
         return input;
     }
 
     protected void addSlotBox(int slotX, int slotY) {
         addTextureDrawer(Texture.SIMPLE_SLOT.at(slotX - 1, slotY - 1, false));
+    }
+    protected void addBrownSlotBox(int slotX, int slotY) {
+        addTextureDrawer(Texture.SLOT_TEXTURE.at(slotX - 1, slotY - 1, false));
     }
 
     // ---- Packets
@@ -232,5 +257,24 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
     }
     protected void sendPacket(int id, String value) {
         PacketDistributor.sendToServer(new MenuPacket.StringPayload(id, value));
+    }
+
+    // ---- Classes
+    public static final class ToggleButton {
+        private final IconButton button;
+        private boolean value;
+
+        private ToggleButton(IconButton button, boolean initial) {
+            this.button = button;
+            this.value = initial;
+            this.button.green = initial;
+        }
+
+        public boolean get() { return value; }
+        public void set(boolean value) {
+            this.value = value;
+            this.button.green = value;
+        }
+        public IconButton button() { return button; }
     }
 }

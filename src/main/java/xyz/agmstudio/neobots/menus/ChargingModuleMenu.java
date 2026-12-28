@@ -26,20 +26,14 @@ public class ChargingModuleMenu extends AbstractMenu {
             data = m.getData(inv.player.level(), this.module.copy());
         else throw new IllegalArgumentException("Invalid module type for menu");
 
-        addPlayerInventory(8, 121, this.data.getStack());
-        addSlot(new PreviewSlot(data.getStack(), 18, 80));
+        addPlayerInventory(8, 147, this.data.getStack());
+        addSlot(new PreviewSlot(data.getStack(), 18, 106));
     }
 
     @Override public void handlePacket(int id, boolean value) {
-        if (id == 0) {
-            data.setSkip(value);
-            data.save();
-        } else if (id == 1) {
-            data.save(inventory.player.getMainHandItem());
-        } else if (id == 2) {
-            data.setDynamic(value);
-            data.save();
-        }
+        if (id == -1) data.save(inventory.player.getMainHandItem());
+        else if (id == 0) { data.setSkip(value); data.save(); }
+        else if (id == 1) { data.setDynamic(value); data.save(); }
     }
     @Override public void handlePacket(int id, int value) {
         if (id == 0) { // mode

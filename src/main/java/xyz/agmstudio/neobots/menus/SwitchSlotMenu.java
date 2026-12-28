@@ -28,16 +28,15 @@ public class SwitchSlotMenu extends AbstractMenu {
         } else {
             throw new IllegalArgumentException("Invalid module type for SwitchSlotMenu");
         }
-        addPlayerInventory(8, 121, this.data.getStack());
-        addSlot(new PreviewSlot(data.getStack(), 18, 80));
+        addPlayerInventory(8, 103, this.data.getStack());
+        addSlot(new PreviewSlot(data.getStack(), 18, 62));
     }
 
     @Override public void handlePacket(int id, boolean value) {
-        if (id == 0 && data instanceof BrassSwitchSlotModule.Data brass) {
+        if (id == -1) data.save(inventory.player.getMainHandItem());
+        else if (id == 0 && data instanceof BrassSwitchSlotModule.Data brass) {
             brass.setSkipEmpty(value);
             data.save();
-        } else if (id == 1) {
-            data.save(inventory.player.getMainHandItem());
         }
     }
 

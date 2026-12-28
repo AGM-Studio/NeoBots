@@ -34,20 +34,17 @@ public class TransferModuleMenu extends AbstractMenu {
             else throw new IllegalArgumentException("Invalid module type for menu");
         } else throw new IllegalArgumentException("Invalid module type for menu");
 
-        this.filterSlot = new FilterSlot(data.getFilter(), 26, 48, this::updateFilter);
+        this.filterSlot = new FilterSlot(data.getFilter(), 20, 51, f -> { data.setFilter(f); data.save(); });
         this.filterHolder = SlotGroupHolder.of(this, filterSlot);
 
-        addPlayerInventory(8, 121, this.data.getStack());
-        addSlot(new PreviewSlot(data.getStack(), 18, 80));
+        addPlayerInventory(8, 123, this.data.getStack());
+        addSlot(new PreviewSlot(data.getStack(), 18, 82));
     }
 
     @Override public void handlePacket(int id, boolean value) {
-        if (id == 0) {
-            data.setSkip(value);
-            data.save();
-        } else if (id == 1) {
-            data.save(inventory.player.getMainHandItem());
-        } else if (id == 2 && module.getItem() instanceof TargetedModuleItem<?, ?> tm && tm.supportsDynamicTarget()) {
+        if (id == -1) data.save(inventory.player.getMainHandItem());
+        else if (id == 0) { data.setSkip(value); data.save(); }
+        else if (id == 1 && module.getItem() instanceof TargetedModuleItem<?, ?> tm && tm.supportsDynamicTarget()) {
             data.setDynamic(value);
             data.save();
         }
@@ -55,10 +52,6 @@ public class TransferModuleMenu extends AbstractMenu {
     @Override public void handlePacket(int id, int value) {
         if (value < 1 || value > 576) return;
         data.setCount(value);
-        data.save();
-    }
-    private void updateFilter(ItemStack filter) {
-        data.setFilter(filter);
         data.save();
     }
 
