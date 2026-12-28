@@ -8,8 +8,11 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 public class FrameTexture implements Drawable {
-    public static final FrameTexture BRASS_FRAME = new FrameTexture("textures/gui/brass_frame.png", 64, 64).margin(19, 6).tiled(true);
+    public static final FrameTexture ACTION_FRAME = new FrameTexture("textures/gui/action_frame.png", 96, 32).margin(4, 4, 4, 32).tiled(true);
+    public static final FrameTexture BRASS_FRAME = new FrameTexture("textures/gui/brass_frame.png", 64, 64).margin(19, 3).tiled(true);
     public static final FrameTexture PACKAGE_FRAME = new FrameTexture("textures/gui/package_frame.png", 80, 72).margin(11, 12);
+    public static final FrameTexture BRASS_BOTTOMLESS_FRAME = new FrameTexture("textures/gui/brass_frame_bottomless.png", 64, 64).margin(19, 1, 3, 3).tiled(true);
+
     public final Texture texture;
     public final int top, bottom, left, right;
     public final int width, height;

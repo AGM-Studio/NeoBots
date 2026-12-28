@@ -14,6 +14,7 @@
   "gui_term.create_neobots.set_slot": "Set Slot",
   "gui_term.create_neobots.next_n": "Next N",
   "gui_term.create_neobots.prev_n": "Prev N",
+  "gui_term.create_neobots.targeting": "Target: %s",
   "gui_term.create_neobots.skip_air": "Skip if air",
   "gui_term.create_neobots.skip_empty": "Skip empty slots",
   "gui_term.create_neobots.skip_if_above": "Skip if above: %s",

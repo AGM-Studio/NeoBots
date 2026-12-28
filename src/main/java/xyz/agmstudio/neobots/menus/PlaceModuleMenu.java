@@ -26,14 +26,14 @@ public class PlaceModuleMenu extends AbstractMenu {
             this.data = d;
         } else throw new IllegalArgumentException("Invalid module type for PlaceModuleMenu");
 
-        addPlayerInventory(8, 121, this.data.getStack());
-        addSlot(new PreviewSlot(data.getStack(), 18, 80));
+        addPlayerInventory(8, 103, this.data.getStack());
+        addSlot(new PreviewSlot(data.getStack(), 18, 62));
     }
 
     @Override public void handlePacket(int id, boolean value) {
-        if (id == 0) { data.setSkip(value); data.save(); }
-        else if (id == 1) { data.save(inventory.player.getMainHandItem()); }
-        else if (id == 2) { data.setDynamic(value); data.save(); }
+        if (id == -1) data.save(inventory.player.getMainHandItem());
+        else if (id == 0) { data.setSkip(value); data.save(); }
+        else if (id == 1) { data.setDynamic(value); data.save(); }
     }
 
     @Override public boolean stillValid(@NotNull Player player) { return player.getMainHandItem() == module; }

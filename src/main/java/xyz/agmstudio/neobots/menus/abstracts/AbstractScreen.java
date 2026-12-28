@@ -11,8 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.containers.slotgroups.ClientSlotGroup;
 import xyz.agmstudio.neobots.menus.gui.Drawable;
+import xyz.agmstudio.neobots.menus.gui.HFrameTexture;
 import xyz.agmstudio.neobots.menus.gui.Label;
 import xyz.agmstudio.neobots.menus.gui.Texture;
 import xyz.agmstudio.neobots.network.MenuPacket;
@@ -31,10 +33,24 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
     protected final List<Supplier<Label>> labels = new ArrayList<>();
     protected final List<ClientSlotGroup> groups = new ArrayList<>();
 
+    protected int screenWidth;
+    protected int screenHeight;
+
     public AbstractScreen(T menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        imageWidth = getWidth();
-        imageHeight = getHeight();
+        Texture bg = getBackground();
+        this.screenWidth = bg != null ? bg.sizeX : 176;
+        this.screenHeight = bg != null ? bg.sizeY : 166;
+        this.imageWidth = this.screenWidth;
+        this.imageHeight = this.screenHeight;
+    }
+
+    public AbstractScreen(T menu, Inventory inv, Component title, int width, int height) {
+        super(menu, inv, title);
+        this.screenWidth = width;
+        this.screenHeight = height;
+        this.imageWidth = width;
+        this.imageHeight = height;
     }
 
     public Component getPlayerInventoryTitle() {
@@ -49,21 +65,32 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         for (WidgetHolder<?> widget : widgets) addRenderableWidget(widget.init(this));
     }
 
-    @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         this.renderTooltip(g, mouseX, mouseY);
     }
 
-    @Override
-    protected void renderBg(@NotNull GuiGraphics g, float partialTick, int x, int y) {
+    @Override protected void renderBg(@NotNull GuiGraphics g, float partialTick, int x, int y) {
         drawers.stream().map(Supplier::get).filter(Objects::nonNull).forEach(d -> d.draw(this, g, true));
         groups.forEach(group -> group.renderBg(this, g, true));
-        getBackground().draw(g, leftPos, topPos);
+
+        Texture bg = getBackground();
+        if (bg != null) bg.draw(g, leftPos, topPos);
+
         drawers.stream().map(Supplier::get).filter(Objects::nonNull).forEach(d -> d.draw(this, g, false));
         groups.forEach(group -> group.renderBg(this, g, false));
 
         groups.forEach(group -> group.render(this, g));
+    }
+
+    protected @Nullable Texture getBackground() {
+        return null;
+    }
+    public int getWidth() {
+        return screenWidth;
+    }
+    public int getHeight() {
+        return screenHeight;
     }
 
     @Override
@@ -83,6 +110,7 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         this.leftPos += l;
     }
 
+    // Element Generators
     protected Label addLabel(Function<AbstractScreen<?>, Component> text, int x, int y) {
         Label label = new Label(text, x, y);
         this.labels.add(() -> label);
@@ -147,16 +175,49 @@ public abstract class AbstractScreen<T extends AbstractMenu> extends AbstractCon
         this.onInitActions.add(consumer);
     }
 
-    protected abstract Texture getBackground();
-    public int getWidth() {
-        return getBackground().sizeX;
-    }
-    public int getHeight() {
-        return getBackground().sizeY;
-    }
-
     public void registerSlotGroup(ClientSlotGroup holder) {
         groups.add(holder);
+    }
+
+    protected Label addTextBox(int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        return addTextBox(HFrameTexture.TEXT_BOX, x, y, width, text);
+    }
+    protected Label addTextBoxPointing(int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        return addTextBox(HFrameTexture.TEXT_BOX_POINTING, x, y, width, text);
+    }
+    protected Label addTextBox(@NotNull HFrameTexture frame, int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        addTextureDrawer(frame.at(x, y, width, false));
+        return addLabel(text, x + frame.left + 2, y + 6).withColor(0xffffff).withShadow();
+    }
+
+    protected ScrollInput addSlideBox(int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        return addSlideBox(HFrameTexture.SLIDE_BOX, x, y, width, text);
+    }
+    protected ScrollInput addSlideBoxPointing(int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        return addSlideBox(HFrameTexture.SLIDE_BOX_POINTING, x, y, width, text);
+    }
+    protected ScrollInput addSlideBox(@NotNull HFrameTexture frame, int x, int y, int width, Function<AbstractScreen<?>, Component> text) {
+        addTextureDrawer(frame.at(x, y, width, false));
+        int innerX = x + frame.left;
+        int innerW = width - frame.left - frame.right;
+        ScrollInput input = addScrollInput(innerX, y + 2, innerW, 10);
+        addLabel(text, innerX + 2, y + 3).withColor(0xffffff).withShadow();
+        return input;
+    }
+    protected SelectionScrollInput addSelectionSlideBox(int x, int y, int width, List<? extends Component> options, Function<AbstractScreen<?>, Component> text) {
+        return addSelectionSlideBox(HFrameTexture.SLIDE_BOX_POINTING, x, y, width, options, text);
+    }
+    protected SelectionScrollInput addSelectionSlideBox(@NotNull HFrameTexture frame, int x, int y, int width, List<? extends Component> options, Function<AbstractScreen<?>, Component> text) {
+        addTextureDrawer(frame.at(x, y, width, false));
+        int innerX = x + frame.left;
+        int innerW = width - frame.left - frame.right;
+        SelectionScrollInput input = addSelectionScrollInput(innerX, y + 2, innerW, 10, options);
+        addLabel(text, innerX + 2, y + 3).withColor(0xffffff).withShadow();
+        return input;
+    }
+
+    protected void addSlotBox(int slotX, int slotY) {
+        addTextureDrawer(Texture.SIMPLE_SLOT.at(slotX - 1, slotY - 1, false));
     }
 
     // ---- Packets

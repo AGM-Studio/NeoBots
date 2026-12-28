@@ -4,52 +4,38 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import xyz.agmstudio.neobots.menus.abstracts.AbstractScreen;
-import xyz.agmstudio.neobots.menus.gui.Texture;
+import xyz.agmstudio.neobots.menus.abstracts.ModuleScreen;
 
-public class PlaceModuleScreen extends AbstractScreen<PlaceModuleMenu> {
-    private static final Texture BG = new Texture("textures/gui/one_slot_panel.png", 176, 203);
-
+public class PlaceModuleScreen extends ModuleScreen<PlaceModuleMenu> {
     private boolean skip;
     private boolean dynamic;
     private final IconButton skipButton;
     private final IconButton dynamicButton;
 
     public PlaceModuleScreen(PlaceModuleMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
+        super(menu, inv, title, 55);
         this.skip = menu.data.getSkip();
         this.dynamic = menu.data.isDynamic();
 
-        addPlayerInventoryTitle(8, 110);
-        addTitleCentered(4).withColor(0x582424);
+        addTextBox(18, 25, 140, s -> {
+            if (dynamic) return Component.translatable("module.create_neobots.abstract.dynamic_target");
+            if (menu.data.getTarget() != null) return Component.translatable("gui_term.create_neobots.targeting", Component.literal(menu.data.getTarget().toShortString()));
+            return Component.translatable("gui.create_neobots.not_target.block");
+        }).withColor(() -> dynamic || menu.data.getTarget() != null ? 0xffffff : 0xcc0000);
 
-        skipButton = addIconButton(40, 79, AllIcons.I_SKIP_MISSING).withCallback(() -> {
+        skipButton = addActionButton(AllIcons.I_SKIP_MISSING, () -> {
             skip = !skip;
             sendPacket(0, skip);
             updateIconButtons();
         });
         skipButton.setToolTip(Component.translatable("gui.create_neobots.tooltip.skip_place"));
-        dynamicButton = addIconButton(62, 79, AllIcons.I_DICE).withCallback(() -> {
+
+        dynamicButton = addActionButton(AllIcons.I_DICE, () -> {
             dynamic = !dynamic;
-            sendPacket(2, dynamic);
+            sendPacket(1, dynamic);
             updateIconButtons();
         });
         dynamicButton.setToolTip(Component.translatable("gui_term.create_neobots.dynamic_target"));
-
-        addIconButton(148, 79, AllIcons.I_CONFIRM).withCallback(() -> {
-            sendPacket(1, true);
-            menu.getInventory().player.closeContainer();
-        });
-
-        // TODO: Not needed! Remove with GUI
-        addLabel(s -> Component.translatable(skip ? "gui_term.create_neobots.skip_occupied" : "gui_term.create_neobots.wait_space"),
-                54, 52).withColor(0xffffff).withShadow();
-
-        addLabel(s -> {
-            if (dynamic) return Component.translatable("gui_term.create_neobots.use_memory");
-            if (menu.data.getTarget() != null) return Component.literal(menu.data.getTarget().toShortString());
-            return Component.translatable("gui.create_neobots.not_target.block");
-        }, 30, 28).withColor(() -> dynamic || menu.data.getTarget() != null ? 0xffffff : 0xcc0000).withShadow();
 
         updateIconButtons();
     }
@@ -59,5 +45,4 @@ public class PlaceModuleScreen extends AbstractScreen<PlaceModuleMenu> {
         if (button == dynamicButton) return dynamic;
         return false;
     }
-    @Override protected Texture getBackground() { return BG; }
 }
