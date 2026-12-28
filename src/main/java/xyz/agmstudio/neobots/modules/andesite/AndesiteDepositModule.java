@@ -65,6 +65,8 @@ public class AndesiteDepositModule extends TargetedModuleItem<AndesiteDepositMod
         return TransferModuleMenu.create(id, inv);
     }
 
+    @Override public int getHighlightColor() { return 0xFFB84D; }
+
     public static class Task extends ItemTransferTask<Data> {
         public Task(NeoBotEntity bot, Data data, double reach, int cooldown) {
             super(bot, data, reach, cooldown);

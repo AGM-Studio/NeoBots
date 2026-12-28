@@ -14,11 +14,13 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xyz.agmstudio.neobots.index.*;
+import xyz.agmstudio.neobots.modules.abstracts.client.ModuleTargetVisualizer;
 import xyz.agmstudio.neobots.network.NetworkHandler;
 import xyz.agmstudio.neobots.ponder.CNBPonderPlugin;
 
@@ -63,6 +65,7 @@ public class NeoBots {
 
     private void clientSetup(final FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new CNBPonderPlugin());
+        NeoForge.EVENT_BUS.register(ModuleTargetVisualizer.class);
     }
 
     private static final HashMap<String, String> itemFixes = new HashMap<>();

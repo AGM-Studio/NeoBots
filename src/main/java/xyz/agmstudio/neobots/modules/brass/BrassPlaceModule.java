@@ -56,6 +56,8 @@ public class BrassPlaceModule extends TargetedModuleItem<BrassPlaceModule.Data, 
         return PlaceModuleMenu.create(id, inv);
     }
 
+    @Override public int getHighlightColor() { return 0x55FF55; }
+
     public static class Task extends BlockPlaceTask.Advanced<Data> {
         public Task(NeoBotEntity bot, Data data, double reachSqr) { super(bot, data, reachSqr); }
         @Override public String getType() { return "brass_place"; }

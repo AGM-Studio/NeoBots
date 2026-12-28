@@ -65,6 +65,9 @@ public class BrassWithdrawModule extends TargetedModuleItem<BrassWithdrawModule.
     @Override public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
         return TransferModuleMenu.create(id, inv);
     }
+
+    @Override public int getHighlightColor() { return 0x66CCFF; }
+
     public static class Task extends ItemTransferTask.Advanced<Data> {
         public Task(NeoBotEntity bot, Data data, double reach, int cooldown) {
             super(bot, data, reach, cooldown);

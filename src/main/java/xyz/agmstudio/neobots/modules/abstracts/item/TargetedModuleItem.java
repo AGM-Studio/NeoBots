@@ -78,4 +78,6 @@ public abstract class TargetedModuleItem<D extends ModuleBlockPosData, T extends
         }
         return super.use(level, player, hand);
     }
+
+    public int getHighlightColor() { return 0xFFCC44; }
 }

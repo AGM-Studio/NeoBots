@@ -51,6 +51,7 @@ public class AndesitePlaceModule extends TargetedModuleItem<AndesitePlaceModule.
         public Task(NeoBotEntity bot, Data data, double reachSqr) { super(bot, data, reachSqr); }
         @Override public String getType() { return "place"; }
     }
+    @Override public int getHighlightColor() { return 0x55FF55; }
 
     public static class Data extends ModuleBlockPosData {
         protected Data(Level level, ItemStack stack) { super(level, stack); }

@@ -66,6 +66,8 @@ public class BrassDepositModule extends TargetedModuleItem<BrassDepositModule.Da
         return TransferModuleMenu.create(id, inv);
     }
 
+    @Override public int getHighlightColor() { return 0xFFB84D; }
+
     public static class Task extends ItemTransferTask.Advanced<Data> {
         public Task(NeoBotEntity bot, Data data, double reach, int cooldown) {
             super(bot, data, reach, cooldown);

@@ -53,6 +53,8 @@ public class BrassBreakModule extends TargetedModuleItem<BrassBreakModule.Data, 
         return BreakModuleMenu.create(id, inv);
     }
 
+    @Override public int getHighlightColor() { return 0xFF5555; }
+
     public static class Task extends BlockBreakTask.Advanced<Data> {
         public Task(NeoBotEntity bot, Data data, double reachSqr, float speed) {
             super(bot, data, reachSqr, speed);

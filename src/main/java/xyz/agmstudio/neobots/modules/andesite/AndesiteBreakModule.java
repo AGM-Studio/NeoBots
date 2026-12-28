@@ -40,6 +40,7 @@ public class AndesiteBreakModule extends TargetedModuleItem<AndesiteBreakModule.
     }
 
     @Override public ModuleTier getTier() { return ModuleTier.ANDESITE; }
+    @Override public int getHighlightColor() { return 0xFF5555; }
 
     public static class Task extends BlockBreakTask<Data> {
         public Task(NeoBotEntity bot, Data data, double reachSqr, float speed) {
