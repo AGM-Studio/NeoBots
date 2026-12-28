@@ -47,6 +47,9 @@ public class BreakModuleMenu extends AbstractMenu {
         } else if (id == 2) {
             data.setDynamic(value);
             data.save();
+        } else if (id == 3) {
+            data.setPickup(value);
+            data.save();
         }
     }
 

@@ -6,10 +6,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleBlockPosData;
 import xyz.agmstudio.neobots.robos.NeoBotCrash;
@@ -17,6 +21,10 @@ import xyz.agmstudio.neobots.robos.NeoBotEntity;
 import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
 import xyz.agmstudio.neobots.utils.NeoBotFakePlayer;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 public abstract class BlockBreakTask<D extends ModuleBlockPosData> extends ModuleTask<D> {
     protected final double reachSqr;
@@ -32,7 +40,8 @@ public abstract class BlockBreakTask<D extends ModuleBlockPosData> extends Modul
         this.speedMultiplier = speedMultiplier;
     }
 
-    protected boolean shouldSkipIfAir() { return true; }
+    protected boolean shouldSkipIfNotMatched() { return true; }
+    protected boolean shouldPickupDrops() { return false; }
     protected ItemStack getBlockFilter() { return ItemStack.EMPTY; }
 
     protected void setBreakingAnim(boolean active) {
@@ -71,9 +80,9 @@ public abstract class BlockBreakTask<D extends ModuleBlockPosData> extends Modul
 
         BlockState state = serverLevel.getBlockState(activeTarget);
         if (state.isAir() || state.getDestroySpeed(serverLevel, activeTarget) < 0) {
+            if (shouldSkipIfNotMatched()) finished = true;
             clearBreakProgress();
             progress = 0.0F;
-            if (shouldSkipIfAir() || state.getDestroySpeed(serverLevel, activeTarget) < 0) finished = true;
             return;
         }
 
@@ -83,9 +92,9 @@ public abstract class BlockBreakTask<D extends ModuleBlockPosData> extends Modul
                     ? new ItemStack(state.getBlock())
                     : ItemStack.EMPTY;
             if (!NeoBotsHelper.matchesFilter(serverLevel, blockItem, filter)) {
+                if (shouldSkipIfNotMatched()) finished = true;
                 clearBreakProgress();
                 progress = 0.0F;
-                if (shouldSkipIfAir()) finished = true;
                 return;
             }
         }
@@ -103,13 +112,29 @@ public abstract class BlockBreakTask<D extends ModuleBlockPosData> extends Modul
         }
 
         if (progress >= 1.0F) {
-            fake.gameMode.destroyBlock(activeTarget);
-            fake.syncTo(bot);
+            if (shouldPickupDrops()) {
+                AABB area = new AABB(activeTarget).inflate(1.5);
+                Set<UUID> existing = new HashSet<>();
+                for (ItemEntity item : serverLevel.getEntitiesOfClass(ItemEntity.class, area))
+                    existing.add(item.getUUID());  // Remembering items from before to avoid picking those up
+
+                fake.gameMode.destroyBlock(activeTarget);
+                fake.syncTo(bot);
+
+                InvWrapper botInv = new InvWrapper(bot.getInventory());
+                for (ItemEntity item: serverLevel.getEntitiesOfClass(ItemEntity.class, area)) {
+                    if (existing.contains(item.getUUID()) || !item.isAlive()) continue;
+                    ItemStack remainder = ItemHandlerHelper.insertItem(botInv, item.getItem(), false);
+                    if (remainder.isEmpty()) item.discard();
+                    else item.setItem(remainder);
+                }
+            } else {
+                fake.gameMode.destroyBlock(activeTarget);
+                fake.syncTo(bot);
+            }
             clearBreakProgress();
             finished = true;
-        } else {
-            setDirty();
-        }
+        } else setDirty();
     }
 
     @Override protected Object @NotNull [] getTranslateArgs() {

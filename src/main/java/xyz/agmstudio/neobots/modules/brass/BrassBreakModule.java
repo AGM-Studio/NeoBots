@@ -58,17 +58,20 @@ public class BrassBreakModule extends TargetedModuleItem<BrassBreakModule.Data, 
             super(bot, data, reachSqr, speed);
         }
         @Override public String getType() { return "brass_break"; }
-        @Override protected boolean shouldSkipIfAir() { return data.getSkip(); }
+        @Override protected boolean shouldSkipIfNotMatched() { return data.getSkip(); }
+        @Override protected boolean shouldPickupDrops() { return data.getPickup(); }
         @Override protected ItemStack getBlockFilter() { return data.getFilter(); }
     }
 
     public static class Data extends ModuleBlockPosData {
         private boolean skip;
+        private boolean pickup;
         private ItemStack filter = ItemStack.EMPTY;
 
         protected Data(Level level, ItemStack stack) {
             super(level, stack);
-            this.skip = !tag.contains("skip") || tag.getBoolean("skip"); // Default: skip if air
+            this.pickup = tag.getBoolean("pickup");
+            this.skip = !tag.contains("skip") || tag.getBoolean("skip");
             if (tag.contains("filter"))
                 this.filter = ItemStack.parseOptional(level.registryAccess(), tag.getCompound("filter"));
         }
@@ -77,6 +80,12 @@ public class BrassBreakModule extends TargetedModuleItem<BrassBreakModule.Data, 
         public void setSkip(boolean skip) {
             this.skip = skip;
             tag.putBoolean("skip", skip);
+        }
+
+        public boolean getPickup() { return pickup; }
+        public void setPickup(boolean pickup) {
+            this.pickup = pickup;
+            tag.putBoolean("pickup", pickup);
         }
 
         public ItemStack getFilter() { return filter; }
@@ -96,6 +105,7 @@ public class BrassBreakModule extends TargetedModuleItem<BrassBreakModule.Data, 
             else tooltip.add(Component.translatable(trans + "no_target").withStyle(ChatFormatting.RED));
 
             tooltip.add(Component.translatable(trans + (skip ? "skip" : "wait")).withStyle(ChatFormatting.GRAY));
+            if (pickup) tooltip.add(Component.translatable(trans + "pickup").withStyle(ChatFormatting.GRAY));
             if (!filter.isEmpty()) {
                 tooltip.add(Component.translatable(trans + "filter").withStyle(ChatFormatting.GRAY)
                         .append(filter.getHoverName().copy().withStyle(ChatFormatting.YELLOW)));

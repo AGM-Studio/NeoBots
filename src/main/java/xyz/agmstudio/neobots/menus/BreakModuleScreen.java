@@ -11,8 +11,10 @@ public class BreakModuleScreen extends AbstractScreen<BreakModuleMenu> {
     private static final Texture BG = new Texture("textures/gui/one_slot_panel.png", 176, 203);
 
     private boolean skip;
+    private boolean pickup;
     private boolean dynamic;
     private final IconButton skipButton;
+    private final IconButton pickupButton;
     private final IconButton dynamicButton;
 
     public BreakModuleScreen(BreakModuleMenu menu, Inventory inv, Component title) {
@@ -28,6 +30,7 @@ public class BreakModuleScreen extends AbstractScreen<BreakModuleMenu> {
             sendPacket(0, skip);
             updateIconButtons();
         });
+        skipButton.setToolTip(Component.translatable("gui.create_neobots.tooltip.skip_break"));
         dynamicButton = addIconButton(62, 79, AllIcons.I_DICE).withCallback(() -> {
             dynamic = !dynamic;
             sendPacket(2, dynamic);
@@ -38,26 +41,29 @@ public class BreakModuleScreen extends AbstractScreen<BreakModuleMenu> {
             sendPacket(1, true);
             menu.getInventory().player.closeContainer();
         });
+        pickupButton = addIconButton(84, 79, AllIcons.I_TOOLBOX).withCallback(() -> {
+            pickup = !pickup;
+            sendPacket(3, pickup);
+            updateIconButtons();
+        });
+        pickupButton.setToolTip(Component.translatable("gui_term.create_neobots.pickup_drops"));
 
-        addLabel(s -> Component.translatable(skip ? "gui_term.create_neobots.skip_air" : "gui_term.create_neobots.wait_block"),
+        addLabel(s -> Component.translatable(skip ? "gui_term.create_neobots.skip_not_matched" : "gui_term.create_neobots.wait_match"),
                 54, 52).withColor(0xffffff).withShadow();
 
         addLabel(s -> {
-            if (dynamic) return Component.translatable("module.create_neobots.abstract.dynamic_target");
-            if (menu.data.getTarget() != null) {
+            if (dynamic) return Component.translatable("gui_term.create_neobots.use_memory");
+            if (menu.data.getTarget() != null)
                 return menu.getInventory().player.level().getBlockState(menu.data.getTarget()).getBlock().getName()
                         .append(Component.literal(" (" + menu.data.getTarget().toShortString() + ")"));
-            }
             return Component.translatable("gui.create_neobots.not_target.block");
-        }, 30, 28).withColor(() -> {
-            if (dynamic) return 0xd46bff;
-            return menu.data.getTarget() != null ? 0xffffff : 0xcc0000;
-        }).withShadow();
+        }, 30, 28).withColor(() -> dynamic || menu.data.getTarget() != null ? 0xffffff : 0xcc0000).withShadow();
         updateIconButtons();
     }
 
     @Override protected boolean isIconButtonActive(IconButton button) {
         if (button == skipButton) return skip;
+        if (button == pickupButton) return pickup;
         if (button == dynamicButton) return dynamic;
         return false;
     }

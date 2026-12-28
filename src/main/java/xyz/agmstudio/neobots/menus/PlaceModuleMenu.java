@@ -33,8 +33,7 @@ public class PlaceModuleMenu extends AbstractMenu {
     @Override public void handlePacket(int id, boolean value) {
         if (id == 0) { data.setSkip(value); data.save(); }
         else if (id == 1) { data.save(inventory.player.getMainHandItem()); }
-        else if (id == 2) { data.setSneak(value); data.save(); }
-        else if (id == 3) { data.setDynamic(value); data.save(); }
+        else if (id == 2) { data.setDynamic(value); data.save(); }
     }
 
     @Override public boolean stillValid(@NotNull Player player) { return player.getMainHandItem() == module; }

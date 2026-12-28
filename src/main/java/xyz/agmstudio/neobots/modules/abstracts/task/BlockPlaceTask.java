@@ -10,14 +10,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleBlockPosData;
 import xyz.agmstudio.neobots.robos.NeoBotCrash;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
-import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
+import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 import xyz.agmstudio.neobots.utils.NeoBotFakePlayer;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
@@ -44,11 +46,27 @@ public abstract class BlockPlaceTask<D extends ModuleBlockPosData> extends Modul
     @Override public void onFinish() {}
     @Override public boolean isDone() { return activeTarget == null || finished; }
 
+    private @Nullable Direction findPlaceFace(ServerLevel level, BlockPos target, Direction preferredFace) {
+        Direction preferredSupportDir = preferredFace.getOpposite();
+        if (isValidSupport(level, target.relative(preferredSupportDir))) return preferredFace;
+        for (Direction dirToSupport : Direction.values()) {
+            if (dirToSupport == preferredSupportDir) continue;
+            if (isValidSupport(level, target.relative(dirToSupport))) return dirToSupport.getOpposite();
+        }
+        return null;
+    }
+    private boolean isValidSupport(@NotNull ServerLevel level, BlockPos supportPos) {
+        BlockState state = level.getBlockState(supportPos);
+        return !state.isAir() && !state.canBeReplaced();
+    }
+
     @Override public void tick() {
         if (activeTarget == null || !(bot.level() instanceof ServerLevel serverLevel)) return;
         if (!data.isSameDimension(serverLevel.dimension()) || activeTarget.distSqr(bot.blockPosition()) > reachSqr)
             throw NeoBotCrash.TARGET_INACCESSIBLE;
 
+        Direction face = findPlaceFace(serverLevel, activeTarget, data.resolveSide(bot));
+        if (face == null) throw NeoBotCrash.TARGET_INACCESSIBLE;
         ItemStack held = bot.getMainHandItem();
         if (held.isEmpty()
                 || !serverLevel.getBlockState(activeTarget).canBeReplaced()
@@ -57,12 +75,11 @@ public abstract class BlockPlaceTask<D extends ModuleBlockPosData> extends Modul
             return;
         }
 
-        Direction face = data.resolveSide(bot);
         BlockPos supportPos = activeTarget.relative(face.getOpposite());
         bot.lookAt(EntityAnchorArgument.Anchor.EYES, activeTarget.getCenter());
 
         NeoBotFakePlayer fake = bot.getFakePlayer(serverLevel);
-        fake.setShiftKeyDown(shouldSneakPlace());
+        fake.setShiftKeyDown(true);
 
         Vec3 hitVec = Vec3.atCenterOf(supportPos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5));
         BlockHitResult hit = new BlockHitResult(hitVec, face, supportPos, false);
@@ -71,11 +88,9 @@ public abstract class BlockPlaceTask<D extends ModuleBlockPosData> extends Modul
         fake.setShiftKeyDown(false);
         if (result.consumesAction()) {
             fake.syncTo(bot);
-            if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
+            if (bot instanceof NeoIMainHanded roller) roller.triggerInteractAnimation();
             finished = true;
-        } else if (shouldSkipIfUnavailable()) {
-            finished = true;
-        }
+        } else if (shouldSkipIfUnavailable()) finished = true;
     }
 
     @Override protected Object @NotNull [] getTranslateArgs() {
