@@ -27,7 +27,7 @@ public class NeoBotScreen extends AbstractScreen<NeoBotMenu> {
                 .withTexture(i -> i == menu.activeModule.get() ? Texture.ACTIVE_SLOT_TEXTURE : Texture.SLOT_TEXTURE)
                 .withTextureSize(20, 20).withTextureOffset(2, 2)
                 .addLabel(Component.translatable("gui.create_neobots.modules_tab"), -112, 23).withColor(0x582424).build()
-                .withFrame(FrameTexture.BRASS_FRAME).minWidth(128).drawBeforeBg().build();
+                .withFrame(FrameTexture.BRASS_FRAME).offset(3, 0).minWidth(128).drawBeforeBg().build();
         menu.upgradeGroup.client(this)
                 .withTexture(Texture.UPGRADE_SLOT_TEXTURE).withTextureSize(20, 20).withTextureOffset(2, 2)
                 .addLabel(Component.translatable("gui.create_neobots.upgrades_tab"), -112, 23).withColor(0x582424).build()
