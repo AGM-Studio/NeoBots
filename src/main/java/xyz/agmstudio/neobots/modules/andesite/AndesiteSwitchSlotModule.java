@@ -82,7 +82,7 @@ public class AndesiteSwitchSlotModule extends ModuleItem<AndesiteSwitchSlotModul
             tag.putInt("value", this.value);
         }
         @Override protected String getTranslateKey() { return "switch_slot"; }
-        @Override public int getCooldown() { return 5; }
+        @Override public int getCooldown() { return 10; }
         @Override public void addTooltip(List<Component> tooltip, @NotNull TooltipContext ctx, @NotNull TooltipFlag flags) {
             tooltip.add(Component.translatable("module.create_neobots.switch_slot.tooltip.slot", value + 1)
                     .withStyle(ChatFormatting.AQUA));

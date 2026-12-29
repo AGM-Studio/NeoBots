@@ -119,7 +119,7 @@ public class BrassSwitchSlotModule extends ModuleItem<BrassSwitchSlotModule.Data
         }
 
         @Override protected String getTranslateKey() { return "brass_switch_slot"; }
-        @Override public int getCooldown() { return 2; }
+        @Override public int getCooldown() { return 5; }
         @Override public void addTooltip(List<Component> tooltip, @NotNull TooltipContext ctx, @NotNull TooltipFlag flags) {
             String trans = "module.create_neobots.brass_switch_slot.tooltip.";
             tooltip.add(Component.translatable(trans + "mode." + mode, value + 1).withStyle(ChatFormatting.AQUA));
