@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
 import xyz.agmstudio.neobots.robos.NeoIMainHanded;
 
@@ -125,6 +127,36 @@ public interface NeoBotsHelper {
     static boolean isStandable(Level level, BlockPos pos) {
         return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+    }
+
+    static void tossItem(NeoBotEntity bot, ItemStack stack, @Nullable BlockPos targetPos) {
+        if (stack.isEmpty() || bot.level().isClientSide) return;
+        Level level = bot.level();
+
+        Vec3 dir, dest;
+        if (targetPos != null) {
+            VoxelShape shape = level.getBlockState(targetPos).getCollisionShape(level, targetPos);
+            double topY = shape.isEmpty() ? 0.25 : shape.max(Direction.Axis.Y);
+            dest = new Vec3(targetPos.getX() + 0.5, targetPos.getY() + topY + 0.15, targetPos.getZ() + 0.5);
+            Vec3 horiz = new Vec3(dest.x - bot.getX(), 0, dest.z - bot.getZ());
+            dir = horiz.lengthSqr() > 1e-4 ? horiz.normalize() : Vec3.directionFromRotation(0, bot.getYRot());
+        } else {
+            dir = Vec3.directionFromRotation(0, bot.getYRot()).normalize();
+            BlockPos frontPos = bot.blockPosition().relative(bot.getDirection());
+            VoxelShape shape = level.getBlockState(frontPos).getCollisionShape(level, frontPos);
+            double topY = shape.isEmpty() ? 0.25 : shape.max(Direction.Axis.Y);
+            dest = new Vec3(frontPos.getX() + 0.5, frontPos.getY() + topY + 0.15, frontPos.getZ() + 0.5);
+        }
+
+        Vec3 spawn = new Vec3(bot.getX() + dir.x * 0.35, bot.getY() + bot.getBbHeight() * 0.65, bot.getZ() + dir.z * 0.35);
+        double vx = (dest.x - spawn.x) / 8.0;
+        double vz = (dest.z - spawn.z) / 8.0;
+        double vy = Math.max(0.10, (dest.y - spawn.y) / 8.0 + 0.14);
+
+        ItemEntity item = new ItemEntity(level, spawn.x, spawn.y, spawn.z, stack);
+        item.setDeltaMovement(vx, vy, vz);
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
     }
 
     final class Container {

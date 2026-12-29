@@ -34,6 +34,7 @@
   "gui.create_neobots.tooltip.dynamic_target": "Toggle using the memorized block. Best to be paired with search modules first",
   "gui.create_neobots.tooltip.skip_break": "Skip if block is missing or doesn't match filter.",
   "gui.create_neobots.tooltip.skip_charging": "Skip charging if battery is already above threshold.",
+  "gui.create_neobots.tooltip.skip_drop": "Skip if no matching item can be dropped.",
   "gui.create_neobots.tooltip.skip_place": "Skip if target space is occupied or hand is empty.",
   "gui.create_neobots.tooltip.skip_transfer": "Toggle skip mode. If no space or item is available, will move on to next task instead of waiting.",
   "gui.create_neobots.upgrades_tab": "Upgrades",

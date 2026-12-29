@@ -25,6 +25,7 @@
   "gui_term.create_neobots.wait_space": "Wait until clear",
   "gui_term.create_neobots.pickup_drops": "Pick up broken drops",
   "gui_term.create_neobots.hand_only": "Drop from main hand only",
+  "gui.create_neobots.tooltip.skip_drop": "Skip if no matching item can be dropped.",
   "gui.create_neobots.tooltip.skip_place": "Skip if target space is occupied or hand is empty.",
   "gui.create_neobots.tooltip.skip_break": "Skip if block is missing or doesn't match filter.",
   "gui.create_neobots.tooltip.skip_charging": "Skip charging if battery is already above threshold.",

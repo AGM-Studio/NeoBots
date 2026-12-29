@@ -5,13 +5,11 @@ import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.index.CNBItems;
@@ -21,7 +19,7 @@ import xyz.agmstudio.neobots.modules.abstracts.item.ModuleTier;
 import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
 import xyz.agmstudio.neobots.robos.NeoIMainHanded;
-import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
+import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 import java.util.List;
 
@@ -61,12 +59,8 @@ public class AndesiteDropModule extends ModuleItem<AndesiteDropModule.Data, Ande
             ItemStack extracted = new InvWrapper(bot.getInventory()).extractItem(slot, 64, false);
             if (!extracted.isEmpty()) {
                 dropped = extracted.getCount();
-                Vec3 pos = bot.position().add(0, 0.4, 0);
-                Vec3 vel = bot.getLookAngle().scale(0.15);
-                ItemEntity entity = new ItemEntity(bot.level(), pos.x, pos.y, pos.z, extracted);
-                entity.setDeltaMovement(vel.x, 0.1, vel.z);
-                bot.level().addFreshEntity(entity);
-                if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
+                NeoBotsHelper.tossItem(bot, extracted, null);
+                handed.triggerInteractAnimation();
             }
             done = true;
         }

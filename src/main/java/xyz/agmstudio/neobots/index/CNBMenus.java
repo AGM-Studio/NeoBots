@@ -21,4 +21,6 @@ public final class CNBMenus {
             REGISTRATE.menu("break_menu", BreakModuleMenu::new, () -> BreakModuleScreen::new).register();
     public static final MenuEntry<PlaceModuleMenu> PLACE_MODULE =
             REGISTRATE.menu("place_menu", PlaceModuleMenu::new, () -> PlaceModuleScreen::new).register();
+    public static final MenuEntry<DropModuleMenu> DROP_MODULE =
+            REGISTRATE.menu("drop_menu", DropModuleMenu::new, () -> DropModuleScreen::new).register();
 }

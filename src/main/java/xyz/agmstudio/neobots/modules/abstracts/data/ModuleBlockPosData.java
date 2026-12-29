@@ -70,4 +70,8 @@ public abstract class ModuleBlockPosData extends ModuleData {
             else tag.remove("side");
         }
     }
+
+    public boolean isTargetOptional() {
+        return false;
+    }
 }

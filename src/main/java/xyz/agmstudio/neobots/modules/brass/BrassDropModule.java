@@ -3,15 +3,14 @@ package xyz.agmstudio.neobots.modules.brass;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,12 +20,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.index.CNBItems;
-import xyz.agmstudio.neobots.menus.TransferModuleMenu;
+import xyz.agmstudio.neobots.menus.DropModuleMenu;
 import xyz.agmstudio.neobots.modules.abstracts.data.ModuleTransferData;
 import xyz.agmstudio.neobots.modules.abstracts.item.ModuleTier;
 import xyz.agmstudio.neobots.modules.abstracts.item.TargetedModuleItem;
@@ -34,7 +32,6 @@ import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
 import xyz.agmstudio.neobots.robos.NeoBotCrash;
 import xyz.agmstudio.neobots.robos.NeoBotEntity;
 import xyz.agmstudio.neobots.robos.NeoIMainHanded;
-import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
 import xyz.agmstudio.neobots.utils.NeoBotsHelper;
 
 import java.util.List;
@@ -61,7 +58,7 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
     @Override public ModuleTier getTier() { return ModuleTier.BRASS; }
     @Override public @NotNull Component getDisplayName() { return Component.translatable("item.create_neobots.brass_drop_module"); }
     @Override public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
-        return TransferModuleMenu.create(id, inv);
+        return DropModuleMenu.create(id, inv);
     }
 
     public static class Task extends ModuleTask<Data> {
@@ -88,16 +85,22 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
 
         @Override public void onStart() {
             resolvedPos = data.resolveTarget(bot);
+            if (data.isDynamic() && resolvedPos == null) throw NeoBotCrash.TARGET_INACCESSIBLE;
+
             if (resolvedPos != null) {
                 if (!data.isSameDimension(bot.level().dimension())) throw NeoBotCrash.TARGET_INACCESSIBLE;
-                Level level = bot.level();
-                VoxelShape shape = level.getBlockState(resolvedPos).getCollisionShape(level, resolvedPos);
-                double height = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
-                moveTarget = new Vec3(resolvedPos.getX() + 0.5, resolvedPos.getY() + height, resolvedPos.getZ() + 0.5);
-                if (bot.position().distanceTo(moveTarget) > 0.05)
-                    bot.getNavigation().moveTo(moveTarget.x, moveTarget.y, moveTarget.z, 0, 1.0);
+
+                double distSqr = resolvedPos.distSqr(bot.blockPosition());
+                // Only move if not already 1-2 blocks away (or if standing directly on the target)
+                if (distSqr > 5.0 || resolvedPos.equals(bot.blockPosition())) {
+                    moveTarget = NeoBotsHelper.findStandPos(bot.level(), resolvedPos, data.resolveSide(bot), bot.blockPosition());
+                    if (bot.position().distanceTo(moveTarget) > 0.05) {
+                        bot.getNavigation().moveTo(moveTarget.x, moveTarget.y, moveTarget.z, 0, 1.0);
+                    }
+                }
             }
         }
+
         @Override public void onStop() { bot.getNavigation().stop(); }
         @Override public void onFinish() {}
         @Override public boolean isDone() { return skipped || dropped >= data.getCount(); }
@@ -117,6 +120,10 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
                     return;
                 }
                 bot.setDeltaMovement(Vec3.ZERO);
+            }
+
+            if (resolvedPos != null) {
+                bot.lookAt(EntityAnchorArgument.Anchor.EYES, resolvedPos.getCenter());
             }
 
             if (tick++ < 4) return;
@@ -139,11 +146,8 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
             }
 
             if (!droppedStack.isEmpty()) {
-                Vec3 spawn = bot.position().add(0, 0.35, 0);
-                ItemEntity item = new ItemEntity(level, spawn.x, spawn.y, spawn.z, droppedStack);
-                item.setDeltaMovement(Vec3.ZERO);
-                level.addFreshEntity(item);
-                if (bot instanceof NeoBotRollerEntity roller) roller.triggerInteractAnimation();
+                NeoBotsHelper.tossItem(bot, droppedStack, resolvedPos);
+                if (bot instanceof NeoIMainHanded handed) handed.triggerInteractAnimation();
                 dropped += droppedStack.getCount();
                 setDirty();
             } else {
@@ -178,5 +182,7 @@ public class BrassDropModule extends TargetedModuleItem<BrassDropModule.Data, Br
             tooltip.add(Component.translatable("module.create_neobots.brass_drop.tooltip." + (handOnly ? "hand_only" : "whole_inv"))
                     .withStyle(ChatFormatting.GRAY));
         }
+
+        @Override public boolean isTargetOptional() { return true; }
     }
 }

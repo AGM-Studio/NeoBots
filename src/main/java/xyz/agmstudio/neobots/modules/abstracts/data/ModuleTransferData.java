@@ -74,6 +74,7 @@ public abstract class ModuleTransferData extends ModuleBlockPosData {
         tooltip.add(Component.translatable(trans + "count", count).withStyle(ChatFormatting.AQUA));
         if (dynamic) tooltip.add(Component.translatable("module.create_neobots.abstract.dynamic_target").withStyle(ChatFormatting.LIGHT_PURPLE));
         else if (target != null) tooltip.add(Component.translatable(trans + "target", target.toShortString()).withStyle(ChatFormatting.AQUA));
+        else if (isTargetOptional()) tooltip.add(Component.translatable(trans + "no_target").withStyle(ChatFormatting.GRAY));
         else tooltip.add(Component.translatable(trans + "no_target").withStyle(ChatFormatting.RED));
         if (skip) tooltip.add(Component.translatable(trans + "skip").withStyle(ChatFormatting.GRAY));
         if (!filter.isEmpty()) {
