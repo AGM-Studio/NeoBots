@@ -65,7 +65,7 @@ public class ClientSlotGroup {
         int offY = screen.getGuiTop() - textureOffsetY;
         for (Slot slot: holder.slots) {
             if (!slot.isActive()) continue;
-            Texture t = this.texture.apply(slot.index - holder.offsetIndex());
+            Texture t = this.texture.apply(slot.index - holder.firstIndex());
             if (t != null) t.resize(textureSizeX, textureSizeY).draw(g, slot.x + offX, slot.y + offY);
         }
     }

@@ -33,9 +33,7 @@ public class NeoBotScreen extends AbstractScreen<NeoBotMenu> {
                 .addLabel(Component.translatable("gui.create_neobots.upgrades_tab"), -112, 23).withColor(0x582424).build()
                 .withFrame(FrameTexture.BRASS_FRAME).minWidth(128).drawBeforeBg().build();
         menu.botInventoryGroup.client(this)
-                .withTexture(i -> (menu.bot instanceof NeoIMainHanded h && i == h.getMainHand())
-                        ? Texture.PACKAGE_HAND_SLOT_TEXTURE
-                        : Texture.PACKAGE_SLOT_TEXTURE)
+                .withTexture(i -> menu.bot instanceof NeoIMainHanded && i == menu.mainHandSlot.get() ? Texture.PACKAGE_HAND_SLOT_TEXTURE : Texture.PACKAGE_SLOT_TEXTURE)
                 .addLabel(Component.translatable("gui.create_neobots.bot_inventory"), -86, 23).withColor(0x582424).build()
                 .withFrame(FrameTexture.BRASS_FRAME).minWidth(128).offset(12, 7).offsetSize(0, 11) .drawBeforeBg().build()
                 .withFrame(FrameTexture.PACKAGE_FRAME).offset(0, -4).drawBeforeBg().build();
