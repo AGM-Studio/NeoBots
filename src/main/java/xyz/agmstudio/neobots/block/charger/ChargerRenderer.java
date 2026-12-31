@@ -31,8 +31,8 @@ public class ChargerRenderer extends SafeBlockEntityRenderer<ChargerBlockEntity>
 
         ms.pushPose();
 
-        // Move to center of block
-        ms.translate(0.5, 0.5, 0.5);
+        // Move to center of block (adjusted so the 3.5px fixed Y offset still lands on the charger pin)
+        ms.translate(0.5, 0.72, 0.5);
 
         // Rotate with block facing
         Direction facing = be.getBlockState().getValue(FACING);
@@ -43,7 +43,7 @@ public class ChargerRenderer extends SafeBlockEntityRenderer<ChargerBlockEntity>
         ms.mulPose(Axis.XP.rotationDegrees(180));
 
         // Scale nicely
-        float scale = 2.0f;
+        float scale = 1.1f;
         ms.scale(scale, scale, scale);
 
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();

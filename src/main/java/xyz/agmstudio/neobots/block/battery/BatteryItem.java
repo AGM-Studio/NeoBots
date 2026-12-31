@@ -52,8 +52,8 @@ public class BatteryItem extends BlockItem {
     @Override public int getBarColor(ItemStack stack) {
         IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
         if (energy == null) return 0x000000;
-        float maxEnergy = energy.getMaxEnergyStored();
-        float f = Math.max(0.0F, (maxEnergy - (float) energy.getEnergyStored()) / maxEnergy);
+        float maxEnergy = Math.max(1.0F, energy.getMaxEnergyStored());
+        float f = Math.min(1.0F, Math.max(0.0F, (float) energy.getEnergyStored() / maxEnergy));
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
     }
 
