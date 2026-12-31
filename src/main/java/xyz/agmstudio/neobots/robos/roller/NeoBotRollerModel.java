@@ -56,10 +56,11 @@ public abstract class NeoBotRollerModel<T extends NeoBotRollerEntity> extends Hi
         this.animate(entity.shutdownAnimationState, NeoBotRollerRenderer.TURN_OFF, ageInTicks, 1f);
         this.animate(entity.turnonAnimationState, NeoBotRollerRenderer.TURN_ON, ageInTicks, 1f);
 
-        // Action animations placed after animateWalk so rightArm swings cleanly
         this.animate(entity.breakAnimationState, NeoBotRollerRenderer.BREAK, ageInTicks, 1f);
         this.animate(entity.placeAnimationState, NeoBotRollerRenderer.PLACE, ageInTicks, 1f);
         this.animate(entity.attackAnimationState, NeoBotRollerRenderer.ATTACK, ageInTicks, 1f);
+        this.animate(entity.searchSpinAnimationState, NeoBotRollerRenderer.SEARCH_SPIN, ageInTicks, 1f);
+        this.animate(entity.shrugAnimationState, NeoBotRollerRenderer.SHRUG, ageInTicks, 1f);
 
         this.wheel.xRot = (float) (entity.getOldWheelRot() +
                 (entity.getWheelRot() - entity.getOldWheelRot()) * Minecraft.getInstance().getFrameTimeNs() / 1E9f);

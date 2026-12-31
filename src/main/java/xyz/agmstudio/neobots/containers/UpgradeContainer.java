@@ -45,5 +45,6 @@ public class UpgradeContainer extends BotFilteredContainer {
         super.setChanged();
         bot.recalculateInventoryCapacity();
         bot.recalculateModuleCapacity();
+        bot.recalculateSearchRadius();
     }
 }

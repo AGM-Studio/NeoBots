@@ -20,10 +20,14 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
     public static final NeoEntityDataAccessor<Integer> MAIN_HAND_SLOT =
             new NeoEntityDataAccessor<>(NeoBotRollerEntity.class, EntityDataSerializers.INT);
 
-    public static final int ACTION_NONE = 0;
-    public static final int ACTION_BREAKING = 1;
-    private static final byte EVENT_INTERACT = 61;
-    private static final byte EVENT_ATTACK = 62;
+    public static final int ACTION_NONE       = 0;
+    public static final int ACTION_BREAKING   = 1;
+    public static final int ACTION_SEARCHING  = 2;
+
+    public static final byte ANIM_INTERACT    = 0;
+    public static final byte ANIM_ATTACK      = 1;
+    public static final byte ANIM_SEARCH_SPIN = 2;
+    public static final byte ANIM_SHRUG       = 3;
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState crashAnimationState = new AnimationState();
@@ -32,6 +36,8 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
     public final AnimationState breakAnimationState = new AnimationState();
     public final AnimationState placeAnimationState = new AnimationState();
     public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState searchSpinAnimationState = new AnimationState();
+    public final AnimationState shrugAnimationState = new AnimationState();
 
     protected int animTick = 0;
     protected State botState = null;
@@ -79,26 +85,28 @@ public abstract class NeoBotRollerEntity extends NeoBotEntity implements NeoIMai
         }
     }
 
-    @Override public void handleEntityEvent(byte id) {
-        if (id == EVENT_INTERACT) {
-            placeAnimationState.start(tickCount);
-            return;
+    @Override public void handleBotAnimation(byte id) {
+        switch (id) {
+            case ANIM_INTERACT    -> placeAnimationState.start(tickCount);
+            case ANIM_ATTACK      -> attackAnimationState.start(tickCount);
+            case ANIM_SEARCH_SPIN -> searchSpinAnimationState.start(tickCount);
+            case ANIM_SHRUG       -> shrugAnimationState.start(tickCount);
         }
-        if (id == EVENT_ATTACK) {
-            attackAnimationState.start(tickCount);
-            return;
-        }
-        super.handleEntityEvent(id);
     }
 
     @Override public void setBreaking(boolean breaking) {
         if (!level().isClientSide) HAND_ACTION.set(this, breaking ? ACTION_BREAKING : ACTION_NONE);
     }
-    @Override public void triggerInteractAnimation() {
-        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_INTERACT);
+    @Override public void triggerInteractAnimation() { sendAnimation(ANIM_INTERACT); }
+    @Override public void triggerAttackAnimation()   { sendAnimation(ANIM_ATTACK); }
+    public void triggerSearchSpin()                  { sendAnimation(ANIM_SEARCH_SPIN); }
+    public void triggerShrug()                       { sendAnimation(ANIM_SHRUG); }
+
+    public boolean isSearching() {
+        return HAND_ACTION.get(this) == ACTION_SEARCHING;
     }
-    @Override public void triggerAttackAnimation() {
-        if (!level().isClientSide) level().broadcastEntityEvent(this, EVENT_ATTACK);
+    public void setSearching(boolean searching) {
+        if (!level().isClientSide) HAND_ACTION.set(this, searching ? ACTION_SEARCHING : ACTION_NONE);
     }
 
     public int getAnimTick() {

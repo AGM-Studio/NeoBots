@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:brass_ingot"
+    },
+    "B": {
+      "item": "create_neobots:brass_module_base"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "M": {
+      "item": "create_neobots:andesite_move_to_module"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "MBM",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_neobots:brass_move_to_module"
+  }
+}

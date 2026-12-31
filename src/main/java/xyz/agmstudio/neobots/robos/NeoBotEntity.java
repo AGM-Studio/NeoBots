@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.agmstudio.neobots.containers.BatteryContainer;
@@ -36,9 +37,11 @@ import xyz.agmstudio.neobots.containers.UpgradeContainer;
 import xyz.agmstudio.neobots.menus.NeoBotMenu;
 import xyz.agmstudio.neobots.modules.abstracts.item.ModuleItem;
 import xyz.agmstudio.neobots.modules.abstracts.task.ModuleTask;
+import xyz.agmstudio.neobots.network.BotAnimationPacket;
 import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
 import xyz.agmstudio.neobots.upgrades.InventoryUpgradeItem;
 import xyz.agmstudio.neobots.upgrades.MemoryUpgradeItem;
+import xyz.agmstudio.neobots.upgrades.RangeUpgradeItem;
 import xyz.agmstudio.neobots.utils.NeoBotFakePlayer;
 import xyz.agmstudio.neobots.utils.NeoEntityDataAccessor;
 
@@ -80,13 +83,17 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
     protected final static int BASE_INVENTORY_SLOTS = 1;
     protected final static int MAX_INVENTORY_SLOTS  = 9;
     protected final static int BASE_CONSUMPTION     = 10;
+    protected final static int BASE_SEARCH_RADIUS   = 3;  // 7x7
+    protected final static int MAX_SEARCH_RADIUS    = 12; // 25x25
 
     public abstract int getBaseModuleSlots();
     public abstract int getUpgradeSlots();
+    public int getBaseSearchRadius() { return BASE_SEARCH_RADIUS; }
 
     // Execution values
     private int moduleCapacity = getBaseModuleSlots();
     private int inventoryCapacity = BASE_INVENTORY_SLOTS;
+    private int searchRadius = getBaseSearchRadius();
 
     private int cooldownTicks = 0;
     private boolean onCooldown = false;
@@ -125,6 +132,9 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
     public int getUpgradeCapacity() {
         return getUpgradeSlots();
     }
+    public int getSearchMinY() { return -1; }
+    public int getSearchMaxY() { return 2; }
+    public int getSearchRadius() { return searchRadius; }
 
     public int getActiveModuleIndex() {
         return moduleInventory.getActiveModuleIndex();
@@ -219,6 +229,11 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
 
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
+
+    protected void sendAnimation(byte animId) {
+        if (!level().isClientSide) PacketDistributor.sendToPlayersTrackingEntity(this, new BotAnimationPacket(this.getId(), animId));
+    }
+    public void handleBotAnimation(byte id) {}
 
     @Override public void tick() {
         super.tick();
@@ -390,6 +405,7 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
 
         recalculateInventoryCapacity();
         recalculateModuleCapacity();
+        recalculateSearchRadius();
     }
 
     public void recalculateModuleCapacity() {
@@ -410,6 +426,13 @@ public abstract class NeoBotEntity extends PathfinderMob implements MenuProvider
             if (main < 0 || main >= inventoryCapacity)
                 handed.setMainHand(main); // Handled by method clamping
         }
+    }
+    public void recalculateSearchRadius() {
+        int upgrades = 0;
+        for (ItemStack stack : upgradeInventory.getItems())
+            if (stack.getItem() instanceof RangeUpgradeItem upgrade) upgrades += upgrade.getUpgradeSize();
+
+        searchRadius = Math.min(getBaseSearchRadius() + upgrades, MAX_SEARCH_RADIUS);
     }
 
     // Fake Player

@@ -52,6 +52,7 @@ public class AndesiteMoveToModule extends TargetedModuleItem<AndesiteMoveToModul
     @Override public ModuleTier getTier() {
         return ModuleTier.ANDESITE;
     }
+    @Override public int getHighlightColor() { return 0x66B2FF; }
 
     @Override public boolean isValidTarget(@NotNull UseOnContext ctx, @NotNull BlockPos pos) {
         Level level = ctx.getLevel();

@@ -11,6 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.jetbrains.annotations.NotNull;
 import xyz.agmstudio.neobots.menus.abstracts.AbstractMenu;
+import xyz.agmstudio.neobots.robos.roller.NeoBotRollerEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +53,7 @@ public class NetworkHandler {
         registerPacket(MenuPacket.IntegerPayload.TYPE, MenuPacket.IntegerPayload.STREAM_CODEC, NetworkHandler::handleMenuPackets, PacketDirection.SERVER);
         registerPacket(MenuPacket.StringPayload.TYPE, MenuPacket.StringPayload.STREAM_CODEC, NetworkHandler::handleMenuPackets, PacketDirection.SERVER);
         registerPacket(MenuPacket.DoublePayload.TYPE, MenuPacket.DoublePayload.STREAM_CODEC, NetworkHandler::handleMenuPackets, PacketDirection.SERVER);
+        registerPacket(BotAnimationPacket.TYPE, BotAnimationPacket.STREAM_CODEC, NetworkHandler::handleBotAnimation, PacketDirection.CLIENT);
     }
 
     @SubscribeEvent
@@ -67,6 +69,13 @@ public class NetworkHandler {
                 if (payload instanceof MenuPacket.IntegerPayload packet) menu.handlePacket(packet.id(), packet.get());
                 if (payload instanceof MenuPacket.StringPayload packet) menu.handlePacket(packet.id(), packet.get());
                 if (payload instanceof MenuPacket.DoublePayload packet) menu.handlePacket(packet.id(), packet.get());
+            }
+        });
+    }
+    private static void handleBotAnimation(BotAnimationPacket payload, @NotNull IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player().level().getEntity(payload.entityId()) instanceof NeoBotRollerEntity roller) {
+                roller.handleBotAnimation(payload.animId());
             }
         });
     }

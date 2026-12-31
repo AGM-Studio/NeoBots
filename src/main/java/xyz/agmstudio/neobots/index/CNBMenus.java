@@ -23,4 +23,8 @@ public final class CNBMenus {
             REGISTRATE.menu("place_menu", PlaceModuleMenu::new, () -> PlaceModuleScreen::new).register();
     public static final MenuEntry<DropModuleMenu> DROP_MODULE =
             REGISTRATE.menu("drop_menu", DropModuleMenu::new, () -> DropModuleScreen::new).register();
+    public static final MenuEntry<MoveToMenu> MOVE_TO_MODULE =
+            REGISTRATE.menu("move_to_menu", MoveToMenu::new, () -> MoveToScreen::new).register();
+    public static final MenuEntry<FindBlockMenu> FIND_BLOCK_MODULE =
+            REGISTRATE.menu("find_block_menu", FindBlockMenu::new, () -> FindBlockScreen::new).register();
 }
